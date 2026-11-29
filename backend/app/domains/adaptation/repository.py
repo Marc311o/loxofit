@@ -13,14 +13,17 @@ class LoadAdjustmentRepository:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
 
-    async def current_weights(
+    def add(self, adjustment: LoadAdjustment) -> None:
+        self.db.add(adjustment)
+
+    async def current_e1rm(
         self, user_id: uuid.UUID, exercise_ids: Collection[int]
     ) -> dict[int, Decimal]:
-        """The newest suggested load of every exercise that has one."""
+        """The newest kept e1RM of every exercise that has one."""
         if not exercise_ids:
             return {}
         stmt = (
-            select(LoadAdjustment.exercise_id, LoadAdjustment.weight_kg)
+            select(LoadAdjustment.exercise_id, LoadAdjustment.e1rm_kg)
             .where(
                 LoadAdjustment.user_id == user_id,
                 LoadAdjustment.exercise_id.in_(exercise_ids),
@@ -32,4 +35,4 @@ class LoadAdjustmentRepository:
             )
             .ext(distinct_on(LoadAdjustment.exercise_id))
         )
-        return {exercise_id: weight for exercise_id, weight in await self.db.execute(stmt)}
+        return {exercise_id: e1rm for exercise_id, e1rm in await self.db.execute(stmt)}

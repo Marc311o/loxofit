@@ -43,7 +43,7 @@ async def test_rest_and_warm_up_follow_the_engine(
     assert (fly["rest_seconds"], fly["warm_up"]) == (default_config.rest_isolation_s, False)
 
 
-async def test_start_suggests_the_newest_load(
+async def test_start_suggests_a_load_from_the_newest_e1rm(
     client: AsyncClient,
     auth_headers: dict,
     active_plan: dict,
@@ -52,19 +52,22 @@ async def test_start_suggests_the_newest_load(
     db: AsyncSession,
 ) -> None:
     bench = catalog.exercises["bb_bench"].id
-    for weight in ("60", "62.5"):
+    for e1rm in ("100", "106.67"):
         db.add(
             LoadAdjustment(
                 user_id=user.id,
                 exercise_id=bench,
-                weight_kg=Decimal(weight),
+                measured_e1rm_kg=Decimal(e1rm),
+                e1rm_kg=Decimal(e1rm),
                 reason=AdjustmentReason.PROGRESSED,
             )
         )
         await db.flush()
 
-    workout = await start(client, auth_headers, session_id(active_plan))
-    assert workout["exercises"][0]["suggested_weight_kg"] == "62.50"
+    bench, fly = (await start(client, auth_headers, session_id(active_plan)))["exercises"]
+    # 6-10 reps at RIR 3: 106.67 / (1 + (8 + 3) / 30) = 78.05 -> 77.5
+    assert bench["suggested_weight_kg"] == "77.50"
+    assert fly["suggested_weight_kg"] is None
 
 
 async def test_start_copies_the_body_weight(

@@ -83,8 +83,7 @@ class LoggedExercise(Base):
         CheckConstraint("position >= 1", name="position_positive"),
         CheckConstraint("target_sets BETWEEN 1 AND 10", name="target_sets_range"),
         CheckConstraint(
-            "target_rep_min IS NULL OR target_rep_max IS NULL OR target_rep_min <= target_rep_max",
-            name="target_rep_range_order",
+            "target_rep_min BETWEEN 1 AND target_rep_max", name="target_rep_range_order"
         ),
         CheckConstraint("target_rir BETWEEN 0 AND 5", name="target_rir_range"),
         CheckConstraint("suggested_weight_kg >= 0", name="suggested_weight_non_negative"),
@@ -100,8 +99,8 @@ class LoggedExercise(Base):
     )
     position: Mapped[int] = mapped_column(SmallInteger)
     target_sets: Mapped[int] = mapped_column(SmallInteger)
-    target_rep_min: Mapped[int | None] = mapped_column(SmallInteger)
-    target_rep_max: Mapped[int | None] = mapped_column(SmallInteger)
+    target_rep_min: Mapped[int] = mapped_column(SmallInteger)
+    target_rep_max: Mapped[int] = mapped_column(SmallInteger)
     target_rir: Mapped[int] = mapped_column(SmallInteger)
     suggested_weight_kg: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
 

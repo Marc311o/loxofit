@@ -439,8 +439,8 @@ erDiagram
     uuid user_id FK
     integer exercise_id FK
     uuid workout_id FK
-    numeric previous_weight_kg
-    numeric weight_kg
+    numeric measured_e1rm_kg
+    numeric previous_e1rm_kg
     numeric e1rm_kg
     adjustment_reason reason
     timestamptz created_at

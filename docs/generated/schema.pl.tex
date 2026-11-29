@@ -208,9 +208,9 @@ Tabela / kolumna & Typ & Klucze & NULL \\
 \quad\texttt{user\_id} & \texttt{uuid} & FK &  \\
 \quad\texttt{exercise\_id} & \texttt{integer} & FK &  \\
 \quad\texttt{workout\_id} & \texttt{uuid} & FK & \ding{51} \\
-\quad\texttt{previous\_weight\_kg} & \texttt{numeric} &  & \ding{51} \\
-\quad\texttt{weight\_kg} & \texttt{numeric} &  &  \\
-\quad\texttt{e1rm\_kg} & \texttt{numeric} &  & \ding{51} \\
+\quad\texttt{measured\_e1rm\_kg} & \texttt{numeric} &  &  \\
+\quad\texttt{previous\_e1rm\_kg} & \texttt{numeric} &  & \ding{51} \\
+\quad\texttt{e1rm\_kg} & \texttt{numeric} &  &  \\
 \quad\texttt{reason} & \texttt{adjustment\_reason} &  &  \\
 \quad\texttt{created\_at} & \texttt{timestamptz} &  &  \\
 \addlinespace
@@ -221,8 +221,8 @@ Tabela / kolumna & Typ & Klucze & NULL \\
 \quad\texttt{exercise\_id} & \texttt{integer} & FK &  \\
 \quad\texttt{position} & \texttt{smallint} &  &  \\
 \quad\texttt{target\_sets} & \texttt{smallint} &  &  \\
-\quad\texttt{target\_rep\_min} & \texttt{smallint} &  & \ding{51} \\
-\quad\texttt{target\_rep\_max} & \texttt{smallint} &  & \ding{51} \\
+\quad\texttt{target\_rep\_min} & \texttt{smallint} &  &  \\
+\quad\texttt{target\_rep\_max} & \texttt{smallint} &  &  \\
 \quad\texttt{target\_rir} & \texttt{smallint} &  &  \\
 \quad\texttt{suggested\_weight\_kg} & \texttt{numeric} &  & \ding{51} \\
 \addlinespace

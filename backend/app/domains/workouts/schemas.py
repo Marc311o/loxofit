@@ -36,8 +36,8 @@ class LoggedExerciseRead(ORMSchema):
     exercise_id: int
     prescribed_exercise_id: uuid.UUID | None
     target_sets: int
-    target_rep_min: int | None
-    target_rep_max: int | None
+    target_rep_min: int
+    target_rep_max: int
     target_rir: int
     suggested_weight_kg: Decimal | None
     rest_seconds: int | None = Field(description="Rest after a working set; null without a plan")

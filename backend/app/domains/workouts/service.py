@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import SessionDep
 from app.core.pagination import Page, PageParams
-from app.domains.adaptation.repository import LoadAdjustmentRepository
+from app.domains.adaptation.service import AdaptationService
 from app.domains.catalog.exceptions import ExerciseNotFoundError
 from app.domains.catalog.service import CatalogService, CatalogServiceDep
 from app.domains.model_config.service import ModelConfigService, ModelConfigServiceDep
@@ -72,7 +72,7 @@ class WorkoutService:
     ) -> None:
         self.db = db
         self.repo = WorkoutRepository(db)
-        self.loads = LoadAdjustmentRepository(db)
+        self.adaptation = AdaptationService(db)
         self.users = UserRepository(db)
         self.model_configs = model_configs
         self.catalog = catalog
@@ -147,7 +147,6 @@ class WorkoutService:
         config, specs = await self._engine_context(
             session, [e.exercise_id for e in session.exercises]
         )
-        loads = await self.loads.current_weights(user.id, specs.keys())
         profile = await self.users.get_profile(user.id)
         body_weight = profile.weight_kg if profile else None
 
@@ -169,10 +168,20 @@ class WorkoutService:
                     target_rep_min=low,
                     target_rep_max=high,
                     target_rir=session.week.rir,
-                    suggested_weight_kg=loads.get(p.exercise_id),
                     sets=[],
                 )
             )
+
+        suggestions = await self.adaptation.suggest(
+            user.id,
+            (
+                (e.exercise_id, e.target_rep_min, e.target_rep_max, e.target_rir)
+                for e in workout.exercises
+            ),
+        )
+        for exercise, load in zip(workout.exercises, suggestions, strict=True):
+            exercise.suggested_weight_kg = load
+
         self.repo.add(workout)
         try:
             await self.db.commit()
@@ -238,9 +247,18 @@ class WorkoutService:
             exercise.target_rep_min, exercise.target_rep_max = _target_reps(
                 prescribed.rep_min, prescribed.rep_max, specs[data.exercise_id], config
             )
-        loads = await self.loads.current_weights(user.id, [data.exercise_id])
         exercise.exercise_id = data.exercise_id
-        exercise.suggested_weight_kg = loads.get(data.exercise_id)
+        [exercise.suggested_weight_kg] = await self.adaptation.suggest(
+            user.id,
+            [
+                (
+                    data.exercise_id,
+                    exercise.target_rep_min,
+                    exercise.target_rep_max,
+                    exercise.target_rir,
+                )
+            ],
+        )
         await self.db.commit()
         return await self.get(user, workout.id)
 
@@ -252,6 +270,7 @@ class WorkoutService:
         workout.finished_at = datetime.now(UTC)
         workout.session_rpe = data.session_rpe
         workout.notes = data.notes
+        await self.adaptation.learn(workout)
         await self.db.commit()
         return await self.get(user, workout.id)
 
