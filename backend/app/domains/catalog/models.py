@@ -1,9 +1,12 @@
+from decimal import Decimal
+
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Enum,
     ForeignKey,
     Integer,
+    Numeric,
     SmallInteger,
     String,
     Text,
@@ -64,6 +67,9 @@ class Exercise(Base):
         CheckConstraint("fatigue_cost BETWEEN 1 AND 5", name="fatigue_cost_range"),
         CheckConstraint("complexity BETWEEN 1 AND 5", name="complexity_range"),
         CheckConstraint("code ~ '^[a-z0-9_]+$'", name="code_format"),
+        CheckConstraint(
+            "bodyweight_factor > 0 AND bodyweight_factor <= 1", name="bodyweight_factor_range"
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -91,6 +97,8 @@ class Exercise(Base):
     fatigue_cost: Mapped[int] = mapped_column(SmallInteger)
     complexity: Mapped[int] = mapped_column(SmallInteger)
     default_tempo: Mapped[str | None] = mapped_column(String(4))
+    # Share of the body weight the exercise moves (pull-up: 1); null - the load is external only.
+    bodyweight_factor: Mapped[Decimal | None] = mapped_column(Numeric(3, 2))
     instructions_pl: Mapped[str | None] = mapped_column(Text)
     instructions_en: Mapped[str | None] = mapped_column(Text)
     image_url: Mapped[str | None] = mapped_column(String(300))

@@ -5,6 +5,7 @@ import pytest
 from app.engine.adaptation import (
     LOAD_STEP_KG,
     next_e1rm,
+    suggested_added_load,
     suggested_load,
     target_reps,
     trend,
@@ -52,3 +53,13 @@ def test_lower_rir_means_a_heavier_load() -> None:
 
 def test_load_is_never_below_one_step() -> None:
     assert suggested_load(3, 10, 15, 3) == LOAD_STEP_KG
+
+
+def test_bodyweight_exercises_suggest_the_added_load() -> None:
+    # 80 kg body, 10 kg added, 8 reps at RIR 2: e1RM 90 * (1 + 10/30) = 120;
+    # the same targets -> total 90 -> 10 kg on top of the body
+    assert suggested_added_load(120, 6, 10, 2, body_load_kg=80) == 10
+
+
+def test_the_body_alone_can_be_enough() -> None:
+    assert suggested_added_load(100, 6, 10, 2, body_load_kg=80) == 0

@@ -72,7 +72,7 @@ class WorkoutService:
     ) -> None:
         self.db = db
         self.repo = WorkoutRepository(db)
-        self.adaptation = AdaptationService(db)
+        self.adaptation = AdaptationService(db, catalog)
         self.users = UserRepository(db)
         self.model_configs = model_configs
         self.catalog = catalog
@@ -178,6 +178,7 @@ class WorkoutService:
                 (e.exercise_id, e.target_rep_min, e.target_rep_max, e.target_rir)
                 for e in workout.exercises
             ),
+            workout.body_weight_kg,
         )
         for exercise, load in zip(workout.exercises, suggestions, strict=True):
             exercise.suggested_weight_kg = load
@@ -258,6 +259,7 @@ class WorkoutService:
                     exercise.target_rir,
                 )
             ],
+            workout.body_weight_kg,
         )
         await self.db.commit()
         return await self.get(user, workout.id)
@@ -334,6 +336,8 @@ class WorkoutService:
             roles = await self.catalog.get_exercise_roles(ids) if ids else {}
             specs = {exercise_id: build_spec(r) for exercise_id, r in roles.items()}
 
+        factors = await self.catalog.get_bodyweight_factors(set(ids))
+
         return WorkoutDetail(
             id=workout.id,
             status=workout.status,
@@ -346,7 +350,7 @@ class WorkoutService:
             is_deload=session.week.is_deload if session else None,
             body_weight_kg=workout.body_weight_kg,
             notes=workout.notes,
-            exercises=_exercises(workout.exercises, specs, config),
+            exercises=_exercises(workout.exercises, specs, factors, config),
         )
 
 
@@ -391,6 +395,7 @@ def _queue_week(week: PlanWeek, states: Mapping[uuid.UUID, WorkoutStatus]) -> Qu
 def _exercises(
     exercises: list[LoggedExercise],
     specs: Mapping[int, ExerciseSpec],
+    factors: Mapping[int, Decimal],
     config: EngineConfig | None,
 ) -> list[LoggedExerciseRead]:
     """Rest and warm-up as the engine assumes them when it estimates the session's time."""
@@ -409,6 +414,7 @@ def _exercises(
                 target_rep_max=e.target_rep_max,
                 target_rir=e.target_rir,
                 suggested_weight_kg=e.suggested_weight_kg,
+                bodyweight_factor=factors.get(e.exercise_id),
                 rest_seconds=rest_s(spec, config) if config else None,
                 warm_up=needs_warmup(spec, trained_primary),
                 sets=[LoggedSetRead.model_validate(s) for s in e.sets],

@@ -224,6 +224,7 @@ erDiagram
     smallint fatigue_cost
     smallint complexity
     varchar default_tempo
+    numeric bodyweight_factor
     text instructions_pl
     text instructions_en
     varchar image_url

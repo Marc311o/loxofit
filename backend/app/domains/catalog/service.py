@@ -1,4 +1,5 @@
 from collections.abc import Collection, Sequence
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import Depends
@@ -89,6 +90,10 @@ class CatalogService:
 
     async def get_existing_exercise_ids(self, ids: Collection[int]) -> set[int]:
         return await self.repo.existing_exercise_ids(ids)
+
+    async def get_bodyweight_factors(self, ids: Collection[int]) -> dict[int, Decimal]:
+        """Share of the body weight each exercise moves - only exercises that have one."""
+        return await self.repo.bodyweight_factors(ids) if ids else {}
 
     async def get_volume_target_muscle_ids(self, ids: Collection[int]) -> set[int]:
         return await self.repo.volume_target_muscle_ids(ids)

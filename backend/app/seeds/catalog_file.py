@@ -7,6 +7,7 @@ both can parse the same file. Importing this module needs no .env and no databas
 
 import warnings
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Any, TypeVar
 
@@ -17,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from app.domains.catalog.enums import EquipmentCategory, MovementPattern, MuscleGroup, MuscleRole
 
-DATA_VERSION = 2
+DATA_VERSION = 3
 DATA_FILE = Path(__file__).resolve().parents[2] / "data" / f"catalog_data_v{DATA_VERSION}.xlsx"
 
 
@@ -83,6 +84,7 @@ class ExerciseRow(SeedRow):
     fatigue_cost: int = Field(ge=1, le=5)
     complexity: int = Field(ge=1, le=5)
     default_tempo: str | None = Field(default=None, pattern=r"^\d{4}$")
+    bodyweight_factor: Decimal | None = Field(default=None, gt=0, le=1, decimal_places=2)
     instructions_en: str | None = None
     instructions_pl: str | None = None
     image_url: str | None = Field(default=None, max_length=300)

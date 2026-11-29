@@ -10,6 +10,12 @@ but only half of a fall, so that one bad day does not throw the loads back:
 The suggested load aims at the middle of the prescribed rep range at the week's RIR, so
 the same e1RM gives heavier loads as the plan's RIR falls week by week, and lighter ones
 in a deload. It is rounded to the nearest LOAD_STEP_KG.
+
+Bodyweight exercises (pull-ups, dips) work on the total load - the share of the body weight
+the exercise moves plus the added load - so their e1RM includes the body. The suggestion
+is the added load: the total minus the body's share, never below zero. While the body alone
+is heavy enough, the suggestion stays at 0 kg and the reps grow instead, until the e1RM
+asks for added load.
 """
 
 from typing import Literal
@@ -49,3 +55,16 @@ def suggested_load(
 ) -> float:
     load = load_for(e1rm_kg, target_reps(rep_min, rep_max), rir)
     return max(step_kg, round(load / step_kg) * step_kg)
+
+
+def suggested_added_load(
+    e1rm_kg: float,
+    rep_min: int,
+    rep_max: int,
+    rir: int,
+    body_load_kg: float,
+    step_kg: float = LOAD_STEP_KG,
+) -> float:
+    """The load to add to the body's share; e1rm_kg is the e1RM of the total load."""
+    total = load_for(e1rm_kg, target_reps(rep_min, rep_max), rir)
+    return max(0.0, round((total - body_load_kg) / step_kg) * step_kg)

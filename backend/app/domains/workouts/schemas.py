@@ -39,7 +39,12 @@ class LoggedExerciseRead(ORMSchema):
     target_rep_min: int
     target_rep_max: int
     target_rir: int
-    suggested_weight_kg: Decimal | None
+    suggested_weight_kg: Decimal | None = Field(
+        description="For bodyweight exercises: the load added to the body"
+    )
+    bodyweight_factor: Decimal | None = Field(
+        description="Share of the body weight the exercise moves; null - external load only"
+    )
     rest_seconds: int | None = Field(description="Rest after a working set; null without a plan")
     warm_up: bool = Field(description="Ramp-up sets advised before the working sets")
     sets: list[LoggedSetRead]
