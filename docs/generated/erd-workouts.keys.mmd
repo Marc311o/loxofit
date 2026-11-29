@@ -1,0 +1,40 @@
+---
+config:
+  layout: elk
+---
+erDiagram
+  direction TB
+  workout_logs {
+    uuid id PK
+    uuid user_id FK
+    uuid plan_session_id FK
+  }
+  load_adjustments {
+    bigint id PK
+    uuid user_id FK
+    integer exercise_id FK
+    uuid workout_id FK
+  }
+  logged_exercises {
+    uuid id PK
+    uuid workout_id FK
+    uuid prescribed_exercise_id FK
+    integer exercise_id FK
+  }
+  logged_sets {
+    uuid id PK
+    uuid logged_exercise_id FK
+  }
+  exercises
+  plan_sessions
+  prescribed_exercises
+  users
+  exercises ||--o{ load_adjustments : "exercise_id"
+  exercises ||--o{ logged_exercises : "exercise_id"
+  logged_exercises ||--o{ logged_sets : "logged_exercise_id"
+  plan_sessions |o--o{ workout_logs : "plan_session_id"
+  prescribed_exercises |o--o{ logged_exercises : "prescribed_exercise_id"
+  users ||--o{ load_adjustments : "user_id"
+  users ||--o{ workout_logs : "user_id"
+  workout_logs |o--o{ load_adjustments : "workout_id"
+  workout_logs ||--o{ logged_exercises : "workout_id"

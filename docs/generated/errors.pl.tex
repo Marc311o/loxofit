@@ -31,6 +31,7 @@ Kod & HTTP & Znaczenie \\
 \texttt{NO\_ACTIVE\_PLAN} & 404 & Użytkownik nie ma aktywnego planu \\
 \texttt{PLAN\_NOT\_FOUND} & 404 & Plan nie istnieje \\
 \texttt{PLAN\_ARCHIVED} & 409 & Zarchiwizowanego planu nie można zmieniać \\
+\texttt{PLAN\_HAS\_WORKOUTS} & 409 & Tygodni planu z treningami nie można zmieniać - trzeba utworzyć nowy plan \\
 \texttt{PLAN\_INCOMPLETE} & 409 & Przed aktywacją trzeba wyliczyć wszystkie tygodnie planu \\
 \texttt{UNSUPPORTED\_CONFIG} & 409 & Konfiguracja modelu planu nie jest obsługiwana przez analizę \\
 \texttt{INVALID\_PLAN} & 422 & Niepoprawny plan \\
@@ -40,4 +41,15 @@ Kod & HTTP & Znaczenie \\
 \texttt{GENERATION\_NOT\_DONE} & 409 & Generowanie nie zakończyło się powodzeniem \\
 \texttt{INVALID\_GENERATION} & 422 & Niepoprawne żądanie generowania \\
 \texttt{NO\_EXERCISES\_FOR\_SESSION} & 422 & Dla jednej z sesji nie ma ćwiczenia pasującego do sprzętu użytkownika \\
+\texttt{LOGGED\_EXERCISE\_NOT\_FOUND} & 404 & Trening nie ma takiego ćwiczenia \\
+\texttt{NO\_WORKOUT\_IN\_PROGRESS} & 404 & Żaden trening nie jest w toku \\
+\texttt{SESSION\_NOT\_FOUND} & 404 & Aktywny plan nie ma takiej sesji \\
+\texttt{SET\_NOT\_FOUND} & 404 & Seria nie istnieje \\
+\texttt{WORKOUT\_NOT\_FOUND} & 404 & Trening nie istnieje \\
+\texttt{EXERCISE\_HAS\_SETS} & 409 & Ćwiczenia z zapisanymi seriami nie można zamienić \\
+\texttt{PLAN\_COMPLETED} & 409 & Wszystkie sesje planu zostały wykonane lub pominięte \\
+\texttt{SESSION\_ALREADY\_DONE} & 409 & Ta sesja została już wykonana lub pominięta \\
+\texttt{WORKOUT\_EMPTY} & 409 & Treningu bez serii nie można zakończyć - można go porzucić \\
+\texttt{WORKOUT\_IN\_PROGRESS} & 409 & Inny trening jest w toku - najpierw trzeba go zakończyć lub porzucić \\
+\texttt{WORKOUT\_NOT\_IN\_PROGRESS} & 409 & Trening się zakończył i nie można go zmieniać \\
 \end{longtable}

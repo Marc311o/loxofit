@@ -66,4 +66,20 @@ All paths are under `/api/v1`. Every endpoint needs a JWT access token unless ma
 | `GET` | `/users/me/equipment` | The equipment the user has | 200, 401 |
 | `PUT` | `/users/me/equipment` | Replaces the user's equipment | 200, 401, 422 |
 
+## Workouts
+
+| Method | Path | Description | Responses |
+|---|---|---|---|
+| `GET` | `/workouts` | Finished workouts, newest first | 200, 401, 422 |
+| `POST` | `/workouts` | Starts a workout from a session of the active plan | 201, 401, 404, 409, 422 |
+| `GET` | `/workouts/queue` | Progress of the active plan: the current week and the next session | 200, 401, 404 |
+| `POST` | `/workouts/queue/close-week` | Skips the sessions of the current week that were not done | 200, 401, 404, 409 |
+| `GET` | `/workouts/current` | The workout in progress | 200, 401, 404 |
+| `GET` | `/workouts/{workout_id}` | A workout with its exercises and sets | 200, 401, 404, 422 |
+| `PUT` | `/workouts/{workout_id}/exercises/{logged_id}/sets/{set_number}` | Saves or corrects a set (repeating it changes nothing) | 200, 401, 404, 409, 422 |
+| `DELETE` | `/workouts/{workout_id}/exercises/{logged_id}/sets/{set_number}` | Deletes a set | 200, 401, 404, 409, 422 |
+| `PUT` | `/workouts/{workout_id}/exercises/{logged_id}/exercise` | Replaces an exercise in this workout only | 200, 401, 404, 409, 422 |
+| `POST` | `/workouts/{workout_id}/finish` | Finishes the workout | 200, 401, 404, 409, 422 |
+| `POST` | `/workouts/{workout_id}/abandon` | Gives up the workout; its session stays in the queue | 200, 401, 404, 409, 422 |
+
 ¹ Public - no access token needed.

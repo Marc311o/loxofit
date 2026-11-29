@@ -1,0 +1,63 @@
+---
+config:
+  layout: elk
+---
+erDiagram
+  direction TB
+  workout_logs {
+    uuid id PK
+    uuid user_id FK
+    uuid plan_session_id FK
+    varchar session_name
+    workout_status status
+    numeric body_weight_kg
+    timestamptz started_at
+    timestamptz finished_at
+    smallint session_rpe
+    varchar notes
+  }
+  load_adjustments {
+    bigint id PK
+    uuid user_id FK
+    integer exercise_id FK
+    uuid workout_id FK
+    numeric measured_e1rm_kg
+    numeric previous_e1rm_kg
+    numeric e1rm_kg
+    adjustment_reason reason
+    timestamptz created_at
+  }
+  logged_exercises {
+    uuid id PK
+    uuid workout_id FK
+    uuid prescribed_exercise_id FK
+    integer exercise_id FK
+    smallint position
+    smallint target_sets
+    smallint target_rep_min
+    smallint target_rep_max
+    smallint target_rir
+    numeric suggested_weight_kg
+  }
+  logged_sets {
+    uuid id PK
+    uuid logged_exercise_id FK
+    smallint set_number
+    numeric weight_kg
+    smallint reps
+    smallint rir
+    timestamptz completed_at
+  }
+  exercises
+  plan_sessions
+  prescribed_exercises
+  users
+  exercises ||--o{ load_adjustments : "exercise_id"
+  exercises ||--o{ logged_exercises : "exercise_id"
+  logged_exercises ||--o{ logged_sets : "logged_exercise_id"
+  plan_sessions |o--o{ workout_logs : "plan_session_id"
+  prescribed_exercises |o--o{ logged_exercises : "prescribed_exercise_id"
+  users ||--o{ load_adjustments : "user_id"
+  users ||--o{ workout_logs : "user_id"
+  workout_logs |o--o{ load_adjustments : "workout_id"
+  workout_logs ||--o{ logged_exercises : "workout_id"

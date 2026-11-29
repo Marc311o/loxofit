@@ -23,12 +23,19 @@ erDiagram
   plan_weeks
   plan_sessions
   prescribed_exercises
+  workout_logs
+  load_adjustments
+  logged_exercises
+  logged_sets
   equipment ||--o{ exercise_equipment : ""
   equipment ||--o{ user_equipment : ""
   exercises ||--o{ exercise_equipment : ""
   exercises ||--o{ exercise_muscle_roles : ""
   exercises ||--o{ exercise_substitutes : ""
+  exercises ||--o{ load_adjustments : ""
+  exercises ||--o{ logged_exercises : ""
   exercises ||--o{ prescribed_exercises : ""
+  logged_exercises ||--o{ logged_sets : ""
   model_configs ||--o{ config_muscle_landmarks : ""
   model_configs ||--o{ config_role_weights : ""
   model_configs ||--o{ generation_runs : ""
@@ -36,13 +43,19 @@ erDiagram
   muscles ||--o{ config_muscle_landmarks : ""
   muscles ||--o{ exercise_muscle_roles : ""
   muscles ||--o{ plan_muscle_targets : ""
+  plan_sessions |o--o{ workout_logs : ""
   plan_sessions ||--o{ prescribed_exercises : ""
   plan_weeks ||--o{ plan_sessions : ""
   plans |o--o{ generation_runs : ""
   plans ||--o{ plan_muscle_targets : ""
   plans ||--o{ plan_weeks : ""
+  prescribed_exercises |o--o{ logged_exercises : ""
   users ||--o{ generation_runs : ""
+  users ||--o{ load_adjustments : ""
   users ||--o{ plans : ""
   users ||--o{ refresh_tokens : ""
   users ||--o{ user_equipment : ""
+  users ||--o{ workout_logs : ""
   users ||--o| user_profiles : ""
+  workout_logs |o--o{ load_adjustments : ""
+  workout_logs ||--o{ logged_exercises : ""

@@ -24,6 +24,7 @@ Every error response is `{"detail": ..., "code": ...}`; the frontend translates 
 | `NO_ACTIVE_PLAN` | 404 | No active plan |
 | `PLAN_NOT_FOUND` | 404 | Plan not found |
 | `PLAN_ARCHIVED` | 409 | Archived plan cannot be modified |
+| `PLAN_HAS_WORKOUTS` | 409 | The weeks of a plan with workouts cannot be changed - create a new plan instead |
 | `PLAN_INCOMPLETE` | 409 | All weeks of the plan must be generated before activation |
 | `UNSUPPORTED_CONFIG` | 409 | The plan's model config is not supported by the analysis |
 | `INVALID_PLAN` | 422 | Invalid plan |
@@ -33,3 +34,14 @@ Every error response is `{"detail": ..., "code": ...}`; the frontend translates 
 | `GENERATION_NOT_DONE` | 409 | The generation has not finished successfully |
 | `INVALID_GENERATION` | 422 | Invalid generation request |
 | `NO_EXERCISES_FOR_SESSION` | 422 | No exercise with the user's equipment fits one of the sessions |
+| `LOGGED_EXERCISE_NOT_FOUND` | 404 | No such exercise in the workout |
+| `NO_WORKOUT_IN_PROGRESS` | 404 | No workout in progress |
+| `SESSION_NOT_FOUND` | 404 | No such session in the active plan |
+| `SET_NOT_FOUND` | 404 | No such set |
+| `WORKOUT_NOT_FOUND` | 404 | Workout not found |
+| `EXERCISE_HAS_SETS` | 409 | An exercise with logged sets cannot be replaced |
+| `PLAN_COMPLETED` | 409 | Every session of the plan has been done or skipped |
+| `SESSION_ALREADY_DONE` | 409 | This session has already been done or skipped |
+| `WORKOUT_EMPTY` | 409 | A workout without sets cannot be finished - abandon it instead |
+| `WORKOUT_IN_PROGRESS` | 409 | Another workout is in progress - finish or abandon it first |
+| `WORKOUT_NOT_IN_PROGRESS` | 409 | The workout is over and cannot be changed |

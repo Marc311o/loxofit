@@ -57,4 +57,17 @@ Metoda & Ścieżka & Opis & Odpowiedzi \\
 \texttt{PUT} & \texttt{/\allowbreak{}users/\allowbreak{}me/\allowbreak{}profile} & Tworzy lub zastępuje profil treningowy & 200, 401 \\
 \texttt{GET} & \texttt{/\allowbreak{}users/\allowbreak{}me/\allowbreak{}equipment} & Sprzęt użytkownika & 200, 401 \\
 \texttt{PUT} & \texttt{/\allowbreak{}users/\allowbreak{}me/\allowbreak{}equipment} & Zastępuje sprzęt użytkownika & 200, 401 \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textbf{Treningi}} \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts} & Zakończone treningi, od najnowszego & 200, 401 \\
+\texttt{POST} & \texttt{/\allowbreak{}workouts} & Rozpoczyna trening z sesji aktywnego planu & 201, 401, 404, 409 \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}queue} & Postęp aktywnego planu: bieżący tydzień i następna sesja & 200, 401, 404 \\
+\texttt{POST} & \texttt{/\allowbreak{}workouts/\allowbreak{}queue/\allowbreak{}close-week} & Pomija niewykonane sesje bieżącego tygodnia & 200, 401, 404, 409 \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}current} & Trening w toku & 200, 401, 404 \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}} & Trening z ćwiczeniami i seriami & 200, 401, 404 \\
+\texttt{PUT} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}exercises/\allowbreak{}\{logged\_id\}/\allowbreak{}sets/\allowbreak{}\{set\_number\}} & Zapisuje lub poprawia serię (powtórzenie niczego nie zmienia) & 200, 401, 404, 409 \\
+\texttt{DELETE} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}exercises/\allowbreak{}\{logged\_id\}/\allowbreak{}sets/\allowbreak{}\{set\_number\}} & Usuwa serię & 200, 401, 404, 409 \\
+\texttt{PUT} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}exercises/\allowbreak{}\{logged\_id\}/\allowbreak{}exercise} & Zamienia ćwiczenie tylko w tym treningu & 200, 401, 404, 409 \\
+\texttt{POST} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}finish} & Kończy trening & 200, 401, 404, 409 \\
+\texttt{POST} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}abandon} & Porzuca trening; sesja zostaje w kolejce & 200, 401, 404, 409 \\
 \end{longtable}
