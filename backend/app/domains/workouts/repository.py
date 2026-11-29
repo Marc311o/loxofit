@@ -89,5 +89,25 @@ class WorkoutRepository:
             stmt = stmt.where(Plan.status == PlanStatus.ACTIVE)
         return (await self.db.execute(stmt)).scalar_one_or_none()
 
+    async def session_states(
+        self, plan_session_ids: Sequence[uuid.UUID]
+    ) -> dict[uuid.UUID, WorkoutStatus]:
+        """The status that decides each session's place in the queue.
+
+        Finished wins over skipped, skipped over in progress; abandoned workouts do not count.
+        """
+        if not plan_session_ids:
+            return {}
+        stmt = select(WorkoutLog.plan_session_id, WorkoutLog.status).where(
+            WorkoutLog.plan_session_id.in_(plan_session_ids),
+            WorkoutLog.status != WorkoutStatus.ABANDONED,
+        )
+        rank = {WorkoutStatus.IN_PROGRESS: 0, WorkoutStatus.SKIPPED: 1, WorkoutStatus.FINISHED: 2}
+        states: dict[uuid.UUID, WorkoutStatus] = {}
+        for session_id, status in await self.db.execute(stmt):
+            if session_id not in states or rank[status] > rank[states[session_id]]:
+                states[session_id] = status
+        return states
+
     async def get_prescribed(self, prescribed_id: uuid.UUID) -> PrescribedExercise | None:
         return await self.db.get(PrescribedExercise, prescribed_id)

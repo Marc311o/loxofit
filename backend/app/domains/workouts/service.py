@@ -20,14 +20,17 @@ from app.domains.catalog.exceptions import ExerciseNotFoundError
 from app.domains.catalog.service import CatalogService, CatalogServiceDep
 from app.domains.model_config.service import ModelConfigService, ModelConfigServiceDep
 from app.domains.plans.engine_adapter import build_config, build_spec
-from app.domains.plans.models import PlanSession
+from app.domains.plans.exceptions import NoActivePlanError
+from app.domains.plans.models import Plan, PlanSession, PlanWeek
+from app.domains.plans.repository import PlanRepository
 from app.domains.users.models import User
 from app.domains.users.repository import UserRepository
-from app.domains.workouts.enums import WorkoutStatus
+from app.domains.workouts.enums import SessionState, WorkoutStatus
 from app.domains.workouts.exceptions import (
     ExerciseHasSetsError,
     LoggedExerciseNotFoundError,
     NoWorkoutInProgressError,
+    PlanCompletedError,
     SessionAlreadyDoneError,
     SessionNotFoundError,
     SetNotFoundError,
@@ -42,9 +45,12 @@ from app.domains.workouts.schemas import (
     ExerciseReplace,
     LoggedExerciseRead,
     LoggedSetRead,
+    QueueSession,
+    QueueWeek,
     SetWrite,
     WorkoutDetail,
     WorkoutFinish,
+    WorkoutQueue,
     WorkoutStart,
     WorkoutSummary,
 )
@@ -86,7 +92,48 @@ class WorkoutService:
         items, total = await self.repo.list_finished(user.id, params.offset, params.size)
         return Page.create([WorkoutSummary.model_validate(w) for w in items], total, params)
 
+    async def queue(self, user: User) -> WorkoutQueue:
+        plan, states = await self._active_plan_states(user)
+        in_progress = await self.repo.get_in_progress(user.id)
+        week = _current_week(plan, states)
+        sessions = [s for w in plan.weeks for s in w.sessions]
+        return WorkoutQueue(
+            plan_id=plan.id,
+            plan_name=plan.name,
+            num_weeks=plan.num_weeks,
+            sessions_done=sum(states.get(s.id) == WorkoutStatus.FINISHED for s in sessions),
+            sessions_total=len(sessions),
+            completed=week is None,
+            current_week=_queue_week(week, states) if week else None,
+            next_session_id=_next_session(week, states) if week else None,
+            workout_in_progress_id=in_progress.id if in_progress else None,
+        )
+
     # -- commands -----------------------------------------------------------
+
+    async def close_week(self, user: User) -> WorkoutQueue:
+        """Skips what is left of the current week, so that the queue moves to the next one."""
+        plan, states = await self._active_plan_states(user)
+        week = _current_week(plan, states)
+        if week is None:
+            raise PlanCompletedError()
+        if any(states.get(s.id) == WorkoutStatus.IN_PROGRESS for s in week.sessions):
+            raise WorkoutInProgressError()
+        now = datetime.now(UTC)
+        for session in week.sessions:
+            if session.id not in states:
+                self.repo.add(
+                    WorkoutLog(
+                        user_id=user.id,
+                        plan_session_id=session.id,
+                        session_name=session.name,
+                        status=WorkoutStatus.SKIPPED,
+                        started_at=now,
+                        finished_at=now,
+                    )
+                )
+        await self.db.commit()
+        return await self.queue(user)
 
     async def start(self, user: User, data: WorkoutStart) -> WorkoutDetail:
         if await self.repo.has_in_progress(user.id):
@@ -237,6 +284,15 @@ class WorkoutService:
             raise LoggedExerciseNotFoundError()
         return exercise
 
+    async def _active_plan_states(self, user: User) -> tuple[Plan, dict[uuid.UUID, WorkoutStatus]]:
+        plans = PlanRepository(self.db)
+        plan_id = await plans.get_active_id(user.id)
+        plan = await plans.get_for_user(plan_id, user.id, detail=True) if plan_id else None
+        if plan is None:
+            raise NoActivePlanError()
+        states = await self.repo.session_states([s.id for w in plan.weeks for s in w.sessions])
+        return plan, states
+
     async def _session(self, user: User, workout: WorkoutLog) -> PlanSession | None:
         if workout.plan_session_id is None:
             return None
@@ -273,6 +329,44 @@ class WorkoutService:
             notes=workout.notes,
             exercises=_exercises(workout.exercises, specs, config),
         )
+
+
+_CLOSED = (WorkoutStatus.FINISHED, WorkoutStatus.SKIPPED)
+
+
+def _current_week(plan: Plan, states: Mapping[uuid.UUID, WorkoutStatus]) -> PlanWeek | None:
+    """The first week with a session not yet finished or skipped; None when the plan is done."""
+    return next(
+        (w for w in plan.weeks if any(states.get(s.id) not in _CLOSED for s in w.sessions)),
+        None,
+    )
+
+
+def _next_session(week: PlanWeek, states: Mapping[uuid.UUID, WorkoutStatus]) -> uuid.UUID:
+    """The session in progress, or else the first pending one."""
+    for wanted in (WorkoutStatus.IN_PROGRESS, None):
+        session = next((s for s in week.sessions if states.get(s.id) == wanted), None)
+        if session is not None:
+            return session.id
+    raise AssertionError("the current week has a pending session")
+
+
+def _queue_week(week: PlanWeek, states: Mapping[uuid.UUID, WorkoutStatus]) -> QueueWeek:
+    return QueueWeek(
+        week_number=week.week_number,
+        is_deload=week.is_deload,
+        rir=week.rir,
+        sessions=[
+            QueueSession(
+                id=s.id,
+                name=s.name,
+                position=s.position,
+                exercise_count=len(s.exercises),
+                state=SessionState(states[s.id]) if s.id in states else SessionState.PENDING,
+            )
+            for s in week.sessions
+        ],
+    )
 
 
 def _exercises(

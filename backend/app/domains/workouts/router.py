@@ -12,6 +12,7 @@ from app.domains.workouts.schemas import (
     SetWrite,
     WorkoutDetail,
     WorkoutFinish,
+    WorkoutQueue,
     WorkoutStart,
     WorkoutSummary,
 )
@@ -41,6 +42,18 @@ async def start_workout(
     data: WorkoutStart, user: CurrentUser, workouts: WorkoutServiceDep
 ) -> WorkoutDetail:
     return await workouts.start(user, data)
+
+
+@router.get("/queue", responses=_NOT_FOUND)
+async def get_queue(user: CurrentUser, workouts: WorkoutServiceDep) -> WorkoutQueue:
+    """The active plan's progress: the current week and the session to do next."""
+    return await workouts.queue(user)
+
+
+@router.post("/queue/close-week", responses={**_NOT_FOUND, **_CONFLICT})
+async def close_week(user: CurrentUser, workouts: WorkoutServiceDep) -> WorkoutQueue:
+    """Skips the sessions of the current week that were not done."""
+    return await workouts.close_week(user)
 
 
 @router.get("/current", responses=_NOT_FOUND)

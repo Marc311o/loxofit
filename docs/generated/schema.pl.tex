@@ -190,4 +190,48 @@ Tabela / kolumna & Typ & Klucze & NULL \\
 \quad\texttt{created\_at} & \texttt{timestamptz} &  &  \\
 \quad\texttt{started\_at} & \texttt{timestamptz} &  & \ding{51} \\
 \quad\texttt{finished\_at} & \texttt{timestamptz} &  & \ding{51} \\
+\addlinespace
+\multicolumn{4}{@{}l}{\texttt{\textbf{workout\_logs}}} \\
+\quad\texttt{id} & \texttt{uuid} & PK &  \\
+\quad\texttt{user\_id} & \texttt{uuid} & FK &  \\
+\quad\texttt{plan\_session\_id} & \texttt{uuid} & FK & \ding{51} \\
+\quad\texttt{session\_name} & \texttt{varchar} &  &  \\
+\quad\texttt{status} & \texttt{workout\_status} &  &  \\
+\quad\texttt{body\_weight\_kg} & \texttt{numeric} &  & \ding{51} \\
+\quad\texttt{started\_at} & \texttt{timestamptz} &  &  \\
+\quad\texttt{finished\_at} & \texttt{timestamptz} &  & \ding{51} \\
+\quad\texttt{session\_rpe} & \texttt{smallint} &  & \ding{51} \\
+\quad\texttt{notes} & \texttt{varchar} &  & \ding{51} \\
+\addlinespace
+\multicolumn{4}{@{}l}{\texttt{\textbf{load\_adjustments}}} \\
+\quad\texttt{id} & \texttt{bigint} & PK &  \\
+\quad\texttt{user\_id} & \texttt{uuid} & FK &  \\
+\quad\texttt{exercise\_id} & \texttt{integer} & FK &  \\
+\quad\texttt{workout\_id} & \texttt{uuid} & FK & \ding{51} \\
+\quad\texttt{previous\_weight\_kg} & \texttt{numeric} &  & \ding{51} \\
+\quad\texttt{weight\_kg} & \texttt{numeric} &  &  \\
+\quad\texttt{e1rm\_kg} & \texttt{numeric} &  & \ding{51} \\
+\quad\texttt{reason} & \texttt{adjustment\_reason} &  &  \\
+\quad\texttt{created\_at} & \texttt{timestamptz} &  &  \\
+\addlinespace
+\multicolumn{4}{@{}l}{\texttt{\textbf{logged\_exercises}}} \\
+\quad\texttt{id} & \texttt{uuid} & PK &  \\
+\quad\texttt{workout\_id} & \texttt{uuid} & FK &  \\
+\quad\texttt{prescribed\_exercise\_id} & \texttt{uuid} & FK & \ding{51} \\
+\quad\texttt{exercise\_id} & \texttt{integer} & FK &  \\
+\quad\texttt{position} & \texttt{smallint} &  &  \\
+\quad\texttt{target\_sets} & \texttt{smallint} &  &  \\
+\quad\texttt{target\_rep\_min} & \texttt{smallint} &  & \ding{51} \\
+\quad\texttt{target\_rep\_max} & \texttt{smallint} &  & \ding{51} \\
+\quad\texttt{target\_rir} & \texttt{smallint} &  &  \\
+\quad\texttt{suggested\_weight\_kg} & \texttt{numeric} &  & \ding{51} \\
+\addlinespace
+\multicolumn{4}{@{}l}{\texttt{\textbf{logged\_sets}}} \\
+\quad\texttt{id} & \texttt{uuid} & PK &  \\
+\quad\texttt{logged\_exercise\_id} & \texttt{uuid} & FK &  \\
+\quad\texttt{set\_number} & \texttt{smallint} &  &  \\
+\quad\texttt{weight\_kg} & \texttt{numeric} &  &  \\
+\quad\texttt{reps} & \texttt{smallint} &  &  \\
+\quad\texttt{rir} & \texttt{smallint} &  & \ding{51} \\
+\quad\texttt{completed\_at} & \texttt{timestamptz} &  &  \\
 \end{longtable}

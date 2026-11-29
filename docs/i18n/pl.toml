@@ -85,6 +85,8 @@ delete_set = "Usuwa serię"
 replace_exercise = "Zamienia ćwiczenie tylko w tym treningu"
 finish_workout = "Kończy trening"
 abandon_workout = "Porzuca trening; sesja zostaje w kolejce"
+get_queue = "Postęp aktywnego planu: bieżący tydzień i następna sesja"
+close_week = "Pomija niewykonane sesje bieżącego tygodnia"
 
 [errors]
 title = "Kody błędów"
@@ -136,6 +138,7 @@ WORKOUT_NOT_IN_PROGRESS = "Trening się zakończył i nie można go zmieniać"
 SESSION_ALREADY_DONE = "Ta sesja została już wykonana lub pominięta"
 EXERCISE_HAS_SETS = "Ćwiczenia z zapisanymi seriami nie można zamienić"
 WORKOUT_EMPTY = "Treningu bez serii nie można zakończyć - można go porzucić"
+PLAN_COMPLETED = "Wszystkie sesje planu zostały wykonane lub pominięte"
 
 [diagrams.architecture]
 browser = "Przeglądarka"

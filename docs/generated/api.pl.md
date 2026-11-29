@@ -66,4 +66,20 @@ Wszystkie ścieżki mają prefiks `/api/v1`. Każdy endpoint poza oznaczonymi wy
 | `GET` | `/users/me/equipment` | Sprzęt użytkownika | 200, 401 |
 | `PUT` | `/users/me/equipment` | Zastępuje sprzęt użytkownika | 200, 401, 422 |
 
+## Treningi
+
+| Metoda | Ścieżka | Opis | Odpowiedzi |
+|---|---|---|---|
+| `GET` | `/workouts` | Zakończone treningi, od najnowszego | 200, 401, 422 |
+| `POST` | `/workouts` | Rozpoczyna trening z sesji aktywnego planu | 201, 401, 404, 409, 422 |
+| `GET` | `/workouts/queue` | Postęp aktywnego planu: bieżący tydzień i następna sesja | 200, 401, 404 |
+| `POST` | `/workouts/queue/close-week` | Pomija niewykonane sesje bieżącego tygodnia | 200, 401, 404, 409 |
+| `GET` | `/workouts/current` | Trening w toku | 200, 401, 404 |
+| `GET` | `/workouts/{workout_id}` | Trening z ćwiczeniami i seriami | 200, 401, 404, 422 |
+| `PUT` | `/workouts/{workout_id}/exercises/{logged_id}/sets/{set_number}` | Zapisuje lub poprawia serię (powtórzenie niczego nie zmienia) | 200, 401, 404, 409, 422 |
+| `DELETE` | `/workouts/{workout_id}/exercises/{logged_id}/sets/{set_number}` | Usuwa serię | 200, 401, 404, 409, 422 |
+| `PUT` | `/workouts/{workout_id}/exercises/{logged_id}/exercise` | Zamienia ćwiczenie tylko w tym treningu | 200, 401, 404, 409, 422 |
+| `POST` | `/workouts/{workout_id}/finish` | Kończy trening | 200, 401, 404, 409, 422 |
+| `POST` | `/workouts/{workout_id}/abandon` | Porzuca trening; sesja zostaje w kolejce | 200, 401, 404, 409, 422 |
+
 ¹ Publiczny - nie wymaga tokenu dostępowego.

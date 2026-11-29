@@ -49,3 +49,8 @@ class ExerciseHasSetsError(ConflictError):
 class WorkoutEmptyError(ConflictError):
     code = "WORKOUT_EMPTY"
     detail = "A workout without sets cannot be finished - abandon it instead"
+
+
+class PlanCompletedError(ConflictError):
+    code = "PLAN_COMPLETED"
+    detail = "Every session of the plan has been done or skipped"

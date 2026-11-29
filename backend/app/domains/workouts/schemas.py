@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.domains.workouts.enums import WorkoutStatus
+from app.domains.workouts.enums import SessionState, WorkoutStatus
 
 MAX_SETS_PER_EXERCISE = 10
 
@@ -61,6 +61,37 @@ class WorkoutDetail(WorkoutSummary):
     body_weight_kg: Decimal | None
     notes: str | None
     exercises: list[LoggedExerciseRead]
+
+
+class QueueSession(BaseModel):
+    id: uuid.UUID
+    name: str
+    position: int
+    exercise_count: int
+    state: SessionState
+
+
+class QueueWeek(BaseModel):
+    week_number: int
+    is_deload: bool
+    rir: int
+    sessions: list[QueueSession]
+
+
+class WorkoutQueue(BaseModel):
+    """The active plan's progress: the current week and the session to do next."""
+
+    plan_id: uuid.UUID
+    plan_name: str
+    num_weeks: int
+    sessions_done: int = Field(description="Finished sessions; skipped ones do not count")
+    sessions_total: int
+    completed: bool = Field(description="Every session has been finished or skipped")
+    current_week: QueueWeek | None = Field(description="The first week with a pending session")
+    next_session_id: uuid.UUID | None = Field(
+        description="The session to do next - the one in progress, if any"
+    )
+    workout_in_progress_id: uuid.UUID | None
 
 
 # ---------------------------------------------------------------------------
