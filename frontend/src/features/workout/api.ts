@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, ApiError } from "@/lib/api";
 import type { Page } from "@/lib/pagination";
-import type { WorkoutDetail, WorkoutQueue, WorkoutSummary } from "./types";
+import type { SetWrite, WorkoutDetail, WorkoutFinish, WorkoutQueue, WorkoutSummary } from "./types";
 
 export const HISTORY_PAGE_SIZE = 5;
 
@@ -67,5 +67,56 @@ export function useCloseWeek() {
   return useMutation({
     mutationFn: () => api.post<WorkoutQueue>("/workouts/queue/close-week"),
     onSuccess: (queue) => queryClient.setQueryData(workoutKeys.queue(), queue),
+  });
+}
+
+type SetTarget = { loggedId: string; setNumber: number };
+
+/** Creates or corrects one set - the same request twice changes nothing. */
+export function useSaveSet(workoutId: string) {
+  const onChanged = useWorkoutChanged();
+  return useMutation({
+    mutationFn: ({ loggedId, setNumber, set }: SetTarget & { set: SetWrite }) =>
+      api.put<WorkoutDetail>(`/workouts/${workoutId}/exercises/${loggedId}/sets/${setNumber}`, set),
+    onSuccess: onChanged,
+  });
+}
+
+export function useDeleteSet(workoutId: string) {
+  const onChanged = useWorkoutChanged();
+  return useMutation({
+    mutationFn: ({ loggedId, setNumber }: SetTarget) =>
+      api.delete<WorkoutDetail>(`/workouts/${workoutId}/exercises/${loggedId}/sets/${setNumber}`),
+    onSuccess: onChanged,
+  });
+}
+
+/** Another exercise in this workout only - the plan stays as it is. */
+export function useReplaceExercise(workoutId: string) {
+  const onChanged = useWorkoutChanged();
+  return useMutation({
+    mutationFn: ({ loggedId, exerciseId }: { loggedId: string; exerciseId: number }) =>
+      api.put<WorkoutDetail>(`/workouts/${workoutId}/exercises/${loggedId}/exercise`, {
+        exercise_id: exerciseId,
+      }),
+    onSuccess: onChanged,
+  });
+}
+
+export function useFinishWorkout(workoutId: string) {
+  const onChanged = useWorkoutChanged();
+  return useMutation({
+    mutationFn: (data: WorkoutFinish) =>
+      api.post<WorkoutDetail>(`/workouts/${workoutId}/finish`, data),
+    onSuccess: onChanged,
+  });
+}
+
+/** Ends the workout without counting it - its session stays in the queue. */
+export function useAbandonWorkout(workoutId: string) {
+  const onChanged = useWorkoutChanged();
+  return useMutation({
+    mutationFn: () => api.post<WorkoutDetail>(`/workouts/${workoutId}/abandon`),
+    onSuccess: onChanged,
   });
 }

@@ -35,22 +35,26 @@ import { useDebouncedCallback } from "@/lib/useDebouncedCallback";
 import { ExerciseInfoDialog } from "./ExerciseInfoDialog";
 
 type ExercisePickerDialogProps = {
-  sessionName: string;
+  title: string;
+  suggestedHint?: string;
   excludedIds: ReadonlySet<number>;
   suggestedGroups: MuscleGroup[];
+  initialGroup?: MuscleGroup;
   onPick: (exerciseId: number) => void;
   onClose: () => void;
 };
 
 /**
- * Quick exercise search for the plan editor, built from the catalog's pieces.
- * Filters live in local state, not in the URL - the editor's URL stays as is.
+ * Quick exercise search for the plan editor and the workout's swap, built from the
+ * catalog's pieces. Filters live in local state, not in the URL - the page's URL stays as is.
  * Mounted only while open, so every opening starts with fresh filters.
  */
 export function ExercisePickerDialog({
-  sessionName,
+  title,
+  suggestedHint,
   excludedIds,
   suggestedGroups,
+  initialGroup,
   onPick,
   onClose,
 }: ExercisePickerDialogProps) {
@@ -65,7 +69,7 @@ export function ExercisePickerDialog({
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [group, setGroup] = useState<MuscleGroup | null>(null);
+  const [group, setGroup] = useState<MuscleGroup | null>(initialGroup ?? null);
   const [onlyMine, setOnlyMine] = useState(true);
   const [page, setPage] = useState(1);
   const [infoId, setInfoId] = useState<number | null>(null);
@@ -104,7 +108,7 @@ export function ExercisePickerDialog({
       slotProps={{ paper: { sx: { height: fullScreen ? undefined : "min(780px, 90dvh)" } } }}
     >
       <DialogTitle id="exercise-picker-title" sx={{ pr: 7 }}>
-        {t("picker.title", { session: sessionName })}
+        {title}
         <IconButton
           aria-label={t("actions.close")}
           onClick={onClose}
@@ -129,7 +133,7 @@ export function ExercisePickerDialog({
 
         {suggestedGroups.length > 0 && (
           <Typography variant="body2" color="text.secondary">
-            {t("picker.suggested")}
+            {suggestedHint ?? t("picker.suggested")}
           </Typography>
         )}
         <Box
