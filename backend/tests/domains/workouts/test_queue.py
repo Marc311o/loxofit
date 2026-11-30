@@ -35,6 +35,8 @@ async def test_a_new_plan_starts_with_its_first_session(
     assert queue["current_week"]["week_number"] == 1
     assert [s["name"] for s in queue["current_week"]["sessions"]] == ["Upper A", "Upper B"]
     assert [s["exercise_count"] for s in queue["current_week"]["sessions"]] == [2, 1]
+    upper_a, upper_b = (s["estimated_minutes"] for s in queue["current_week"]["sessions"])
+    assert upper_a > upper_b > 0
     assert states(queue) == ["pending", "pending"]
     assert queue["next_session_id"] == session_id(active_plan)
     assert queue["workout_in_progress_id"] is None

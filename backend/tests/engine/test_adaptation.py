@@ -9,6 +9,7 @@ from app.engine.adaptation import (
     suggested_load,
     target_reps,
     trend,
+    warmup_load,
 )
 
 
@@ -63,3 +64,8 @@ def test_bodyweight_exercises_suggest_the_added_load() -> None:
 
 def test_the_body_alone_can_be_enough() -> None:
     assert suggested_added_load(100, 6, 10, 2, body_load_kg=80) == 0
+
+
+def test_warmup_loads_are_shares_of_the_working_load() -> None:
+    assert [warmup_load(77.5, share) for share in (0.4, 0.6, 0.8)] == [30, 47.5, 62.5]
+    assert warmup_load(2, 0.4) == LOAD_STEP_KG

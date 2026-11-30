@@ -337,7 +337,7 @@ function BaseWeekEditor({ plan }: { plan: PlanDetail }) {
       )}
       {dialog?.kind === "pick" && (
         <ExercisePickerDialog
-          sessionName={dialog.session.name}
+          title={t("picker.title", { session: dialog.session.name })}
           excludedIds={
             new Set(
               draft.sessions

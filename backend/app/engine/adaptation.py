@@ -68,3 +68,8 @@ def suggested_added_load(
     """The load to add to the body's share; e1rm_kg is the e1RM of the total load."""
     total = load_for(e1rm_kg, target_reps(rep_min, rep_max), rir)
     return max(0.0, round((total - body_load_kg) / step_kg) * step_kg)
+
+
+def warmup_load(working_kg: float, share: float, step_kg: float = LOAD_STEP_KG) -> float:
+    """A ramp-up set's load: a share of the working load, rounded to the step."""
+    return max(step_kg, round(working_kg * share / step_kg) * step_kg)

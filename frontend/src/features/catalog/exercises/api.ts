@@ -26,6 +26,7 @@ export const exerciseKeys = {
 function filterParams(query: ExerciseCountQuery): URLSearchParams {
   const params = new URLSearchParams();
   if (query.search) params.set("search", query.search);
+  if (query.muscleId) params.set("muscle_id", String(query.muscleId));
   if (query.pattern) params.set("pattern", query.pattern);
   if (query.type) params.set("is_compound", String(query.type === "compound"));
   query.availableWith?.forEach((id) => params.append("available_with", String(id)));

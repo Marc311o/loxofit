@@ -97,6 +97,7 @@ export type ExerciseDetail = ExerciseSummary & {
 /** Filters that narrow the per-group counts (everything except the group itself). */
 export type ExerciseCountQuery = {
   search?: string;
+  muscleId?: number;
   pattern?: MovementPattern;
   type?: ExerciseType;
   availableWith?: number[];
