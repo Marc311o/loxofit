@@ -16,7 +16,8 @@ import { PlansPage } from "@/features/plan/pages/PlansPage";
 import { StartPage } from "@/features/plan/pages/StartPage";
 import { WeeksPage } from "@/features/plan/pages/WeeksPage";
 import { ProfilePage } from "@/features/profile/pages/ProfilePage";
-import { WorkoutPage } from "@/features/workout/pages/WorkoutPage";
+import { WorkoutsPage } from "@/features/workout/pages/WorkoutsPage.tsx";
+import { WorkoutPage } from "@/features/workout/pages/WorkoutPage.tsx";
 import { AppLayout } from "@/layouts/AppLayout";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -75,7 +76,8 @@ export const router = createBrowserRouter([
                   { path: "equipment", element: <EquipmentPage /> },
                 ],
               },
-              { path: "/workout", element: <WorkoutPage /> },
+              { path: "/workout", element: <WorkoutsPage /> },
+              { path: "/workout/:workoutId", element: <WorkoutPage /> },
               { path: "/profile", element: <ProfilePage /> },
             ],
           },
