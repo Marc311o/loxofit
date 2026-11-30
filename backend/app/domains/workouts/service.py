@@ -19,7 +19,7 @@ from app.domains.adaptation.service import AdaptationService
 from app.domains.catalog.exceptions import ExerciseNotFoundError
 from app.domains.catalog.service import CatalogService, CatalogServiceDep
 from app.domains.model_config.service import ModelConfigService, ModelConfigServiceDep
-from app.domains.plans.engine_adapter import build_config, build_spec
+from app.domains.plans.engine_adapter import build_config, build_session, build_spec
 from app.domains.plans.exceptions import NoActivePlanError
 from app.domains.plans.models import Plan, PlanSession, PlanWeek
 from app.domains.plans.repository import PlanRepository
@@ -48,13 +48,15 @@ from app.domains.workouts.schemas import (
     QueueSession,
     QueueWeek,
     SetWrite,
+    WarmupSet,
     WorkoutDetail,
     WorkoutFinish,
     WorkoutQueue,
     WorkoutStart,
     WorkoutSummary,
 )
-from app.engine.timing import needs_warmup, rep_range, rest_s
+from app.engine.adaptation import warmup_load
+from app.engine.timing import needs_warmup, rep_range, rest_s, session_duration_s
 from app.engine.types import EngineConfig, ExerciseSpec
 
 
@@ -104,7 +106,9 @@ class WorkoutService:
             sessions_done=sum(states.get(s.id) == WorkoutStatus.FINISHED for s in sessions),
             sessions_total=len(sessions),
             completed=week is None,
-            current_week=_queue_week(week, states) if week else None,
+            current_week=_queue_week(week, states, await self._minutes(plan, week))
+            if week
+            else None,
             next_session_id=_next_session(week, states) if week else None,
             workout_in_progress_id=in_progress.id if in_progress else None,
         )
@@ -305,6 +309,17 @@ class WorkoutService:
             raise LoggedExerciseNotFoundError()
         return exercise
 
+    async def _minutes(self, plan: Plan, week: PlanWeek) -> dict[uuid.UUID, int]:
+        """The engine's estimate of each session's time, in whole minutes."""
+        config = build_config(await self.model_configs.get(plan.config_id))
+        ids = {e.exercise_id for s in week.sessions for e in s.exercises}
+        roles = await self.catalog.get_exercise_roles(ids) if ids else {}
+        specs = {exercise_id: build_spec(r) for exercise_id, r in roles.items()}
+        return {
+            s.id: round(session_duration_s(build_session(s, specs), config) / 60)
+            for s in week.sessions
+        }
+
     async def _active_plan_states(self, user: User) -> tuple[Plan, dict[uuid.UUID, WorkoutStatus]]:
         plans = PlanRepository(self.db)
         plan_id = await plans.get_active_id(user.id)
@@ -374,7 +389,9 @@ def _next_session(week: PlanWeek, states: Mapping[uuid.UUID, WorkoutStatus]) -> 
     raise AssertionError("the current week has a pending session")
 
 
-def _queue_week(week: PlanWeek, states: Mapping[uuid.UUID, WorkoutStatus]) -> QueueWeek:
+def _queue_week(
+    week: PlanWeek, states: Mapping[uuid.UUID, WorkoutStatus], minutes: Mapping[uuid.UUID, int]
+) -> QueueWeek:
     return QueueWeek(
         week_number=week.week_number,
         is_deload=week.is_deload,
@@ -385,6 +402,7 @@ def _queue_week(week: PlanWeek, states: Mapping[uuid.UUID, WorkoutStatus]) -> Qu
                 name=s.name,
                 position=s.position,
                 exercise_count=len(s.exercises),
+                estimated_minutes=minutes[s.id],
                 state=SessionState(states[s.id]) if s.id in states else SessionState.PENDING,
             )
             for s in week.sessions
@@ -403,6 +421,7 @@ def _exercises(
     trained_primary: set[str] = set()
     for e in exercises:
         spec = specs[e.exercise_id]
+        warm_up = needs_warmup(spec, trained_primary)
         result.append(
             LoggedExerciseRead(
                 id=e.id,
@@ -416,13 +435,33 @@ def _exercises(
                 suggested_weight_kg=e.suggested_weight_kg,
                 bodyweight_factor=factors.get(e.exercise_id),
                 rest_seconds=rest_s(spec, config) if config else None,
-                warm_up=needs_warmup(spec, trained_primary),
+                warm_up=warm_up,
+                warmup_sets=_warmup_sets(e, factors, config) if warm_up and config else [],
                 sets=[LoggedSetRead.model_validate(s) for s in e.sets],
             )
         )
         if spec.is_compound:
             trained_primary |= spec.primary_muscles()
     return result
+
+
+def _warmup_sets(
+    exercise: LoggedExercise, factors: Mapping[int, Decimal], config: EngineConfig
+) -> list[WarmupSet]:
+    """The ramp-up scheme, with loads when there is a working load to take shares of."""
+    working = exercise.suggested_weight_kg
+    if exercise.exercise_id in factors:  # added load is no base for shares of the total
+        working = None
+    return [
+        WarmupSet(
+            percent=round(share * 100),
+            reps=reps,
+            weight_kg=Decimal(str(warmup_load(float(working), share))).quantize(Decimal("0.01"))
+            if working
+            else None,
+        )
+        for share, reps in config.warmup_scheme
+    ]
 
 
 def get_workout_service(

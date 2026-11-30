@@ -30,6 +30,16 @@ class LoggedSetRead(ORMSchema):
     completed_at: datetime
 
 
+class WarmupSet(BaseModel):
+    """A ramp-up set before the working sets - advice only, it is not logged."""
+
+    percent: int = Field(description="Share of the working load")
+    reps: int
+    weight_kg: Decimal | None = Field(
+        description="Null without a suggested load, and for bodyweight exercises"
+    )
+
+
 class LoggedExerciseRead(ORMSchema):
     id: uuid.UUID
     position: int
@@ -47,6 +57,9 @@ class LoggedExerciseRead(ORMSchema):
     )
     rest_seconds: int | None = Field(description="Rest after a working set; null without a plan")
     warm_up: bool = Field(description="Ramp-up sets advised before the working sets")
+    warmup_sets: list[WarmupSet] = Field(
+        description="The engine's ramp-up scheme; empty without warm-up or without a plan"
+    )
     sets: list[LoggedSetRead]
 
 
@@ -73,6 +86,7 @@ class QueueSession(BaseModel):
     name: str
     position: int
     exercise_count: int
+    estimated_minutes: int = Field(description="The engine's estimate of the session's time")
     state: SessionState
 
 

@@ -41,6 +41,12 @@ async def test_rest_and_warm_up_follow_the_engine(
     bench, fly = (await start(client, auth_headers, session_id(active_plan)))["exercises"]
     assert (bench["rest_seconds"], bench["warm_up"]) == (default_config.rest_compound_s, True)
     assert (fly["rest_seconds"], fly["warm_up"]) == (default_config.rest_isolation_s, False)
+    assert [(w["percent"], w["reps"], w["weight_kg"]) for w in bench["warmup_sets"]] == [
+        (40, 8, None),
+        (60, 5, None),
+        (80, 3, None),
+    ]
+    assert fly["warmup_sets"] == []
 
 
 async def test_start_suggests_a_load_from_the_newest_e1rm(
@@ -67,6 +73,8 @@ async def test_start_suggests_a_load_from_the_newest_e1rm(
     bench, fly = (await start(client, auth_headers, session_id(active_plan)))["exercises"]
     # 6-10 reps at RIR 3: 106.67 / (1 + (8 + 3) / 30) = 78.05 -> 77.5
     assert bench["suggested_weight_kg"] == "77.50"
+    # 40/60/80 % of 77.5 = 31 / 46.5 / 62 -> rounded to 2.5 kg
+    assert [w["weight_kg"] for w in bench["warmup_sets"]] == ["30.00", "47.50", "62.50"]
     assert fly["suggested_weight_kg"] is None
 
 
