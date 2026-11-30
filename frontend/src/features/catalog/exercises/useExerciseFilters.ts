@@ -14,6 +14,8 @@ const EXERCISE_TYPES: readonly ExerciseType[] = ["compound", "isolation"];
 export type ExerciseFilterState = {
   search: string;
   muscleGroup: MuscleGroup | null;
+  /** One muscle (by id) - set by "Exercises" on a muscle card; any role counts. */
+  muscle: number | null;
   pattern: MovementPattern | null;
   type: ExerciseType | null;
   mine: boolean;
@@ -23,11 +25,17 @@ export type ExerciseFilterState = {
 const URL_KEYS = {
   search: "q",
   muscleGroup: "group",
+  muscle: "muscle",
   pattern: "pattern",
   type: "type",
   mine: "mine",
   page: "page",
 } as const satisfies Record<keyof ExerciseFilterState, string>;
+
+function parseId(value: string | null): number | null {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
 
 function parseOption<T extends string>(value: string | null, options: readonly T[]): T | null {
   return options.find((option) => option === value) ?? null;
@@ -40,6 +48,7 @@ export function useExerciseFilters() {
     () => ({
       search: params.get(URL_KEYS.search) ?? "",
       muscleGroup: parseOption(params.get(URL_KEYS.muscleGroup), MUSCLE_GROUPS),
+      muscle: parseId(params.get(URL_KEYS.muscle)),
       pattern: parseOption(params.get(URL_KEYS.pattern), MOVEMENT_PATTERNS),
       type: parseOption(params.get(URL_KEYS.type), EXERCISE_TYPES),
       mine: params.get(URL_KEYS.mine) === "1",
@@ -60,6 +69,9 @@ export function useExerciseFilters() {
 
           if (patch.search !== undefined) write("search", patch.search.trim());
           if (patch.muscleGroup !== undefined) write("muscleGroup", patch.muscleGroup);
+          // Picking a group replaces a single muscle, which may belong to another group.
+          if (patch.muscle !== undefined || patch.muscleGroup !== undefined)
+            write("muscle", patch.muscle ? String(patch.muscle) : null);
           if (patch.pattern !== undefined) write("pattern", patch.pattern);
           if (patch.type !== undefined) write("type", patch.type);
           if (patch.mine !== undefined) write("mine", patch.mine ? "1" : null);
@@ -77,6 +89,7 @@ export function useExerciseFilters() {
   /** Filters other than the search box - shown as a badge on phones. */
   const activeFilterCount = [
     filters.muscleGroup,
+    filters.muscle,
     filters.pattern,
     filters.type,
     filters.mine || null,

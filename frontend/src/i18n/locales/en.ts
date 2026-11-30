@@ -555,6 +555,7 @@ export const en = {
     filters: {
       title: "Filters",
       muscleGroup: "Muscle group",
+      muscleChip: "Muscle: {{name}}",
       all: "All",
       bodyFront: "Front",
       bodyBack: "Back",

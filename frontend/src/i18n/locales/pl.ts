@@ -577,6 +577,7 @@ export const pl: Messages = {
     filters: {
       title: "Filtry",
       muscleGroup: "Partia mięśniowa",
+      muscleChip: "Mięsień: {{name}}",
       all: "Wszystkie",
       bodyFront: "Przód",
       bodyBack: "Tył",
