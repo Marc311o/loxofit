@@ -74,6 +74,7 @@ All paths are under `/api/v1`. Every endpoint needs a JWT access token unless ma
 | `POST` | `/workouts` | Starts a workout from a session of the active plan | 201, 401, 404, 409, 422 |
 | `GET` | `/workouts/queue` | Progress of the active plan: the current week and the next session | 200, 401, 404 |
 | `POST` | `/workouts/queue/close-week` | Skips the sessions of the current week that were not done | 200, 401, 404, 409 |
+| `GET` | `/workouts/summary` | Workouts and sets of the last weeks; exercises whose e1RM went up lately | 200, 401, 422 |
 | `GET` | `/workouts/current` | The workout in progress | 200, 401, 404 |
 | `GET` | `/workouts/{workout_id}` | A workout with its exercises and sets | 200, 401, 404, 422 |
 | `PUT` | `/workouts/{workout_id}/exercises/{logged_id}/sets/{set_number}` | Saves or corrects a set (repeating it changes nothing) | 200, 401, 404, 409, 422 |

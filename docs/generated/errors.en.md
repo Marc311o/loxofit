@@ -45,3 +45,4 @@ Every error response is `{"detail": ..., "code": ...}`; the frontend translates 
 | `WORKOUT_EMPTY` | 409 | A workout without sets cannot be finished - abandon it instead |
 | `WORKOUT_IN_PROGRESS` | 409 | Another workout is in progress - finish or abandon it first |
 | `WORKOUT_NOT_IN_PROGRESS` | 409 | The workout is over and cannot be changed |
+| `UNKNOWN_TIME_ZONE` | 422 | Unknown time zone |

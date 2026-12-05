@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -58,7 +58,8 @@ class LoggedExerciseRead(ORMSchema):
     rest_seconds: int | None = Field(description="Rest after a working set; null without a plan")
     warm_up: bool = Field(description="Ramp-up sets advised before the working sets")
     warmup_sets: list[WarmupSet] = Field(
-        description="The engine's ramp-up scheme; empty without warm-up or without a plan"
+        description="The engine's ramp-up scheme; empty without warm-up, without a plan "
+        "and for bodyweight exercises"
     )
     sets: list[LoggedSetRead]
 
@@ -135,3 +136,32 @@ class ExerciseReplace(WriteSchema):
 class WorkoutFinish(WriteSchema):
     session_rpe: int | None = Field(default=None, ge=1, le=10)
     notes: str | None = Field(default=None, max_length=500)
+
+
+# ---------------------------------------------------------------------------
+# Summary (the Start page)
+# ---------------------------------------------------------------------------
+
+SUMMARY_WEEKS = 6
+
+
+class TrainingWeek(BaseModel):
+    week_start: date = Field(description="Monday of the week, in the requested time zone")
+    workouts: int = Field(description="Finished workouts started that week")
+    sets: int = Field(description="Working sets logged in them")
+
+
+class ExerciseProgress(BaseModel):
+    exercise_id: int
+    previous_e1rm_kg: Decimal
+    e1rm_kg: Decimal
+    changed_at: datetime
+
+
+class TrainingSummary(BaseModel):
+    weeks: list[TrainingWeek] = Field(
+        description=f"The last {SUMMARY_WEEKS} weeks, oldest first - the current one last"
+    )
+    progress: list[ExerciseProgress] = Field(
+        description="Exercises whose newest e1RM went up lately, newest first"
+    )

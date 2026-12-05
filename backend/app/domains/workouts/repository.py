@@ -1,14 +1,15 @@
 import uuid
 from collections.abc import Sequence
+from datetime import date
 
-from sqlalchemy import exists, func, select
+from sqlalchemy import Date, cast, distinct, exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.domains.plans.enums import PlanStatus
 from app.domains.plans.models import Plan, PlanSession, PlanWeek, PrescribedExercise
 from app.domains.workouts.enums import WorkoutStatus
-from app.domains.workouts.models import LoggedExercise, WorkoutLog
+from app.domains.workouts.models import LoggedExercise, LoggedSet, WorkoutLog
 
 _DETAIL_OPTIONS = (selectinload(WorkoutLog.exercises).selectinload(LoggedExercise.sets),)
 _SESSION_OPTIONS = (
@@ -64,6 +65,41 @@ class WorkoutRepository:
             .limit(limit)
         )
         return (await self.db.execute(stmt)).scalars().all(), total or 0
+
+    async def is_time_zone(self, name: str) -> bool:
+        """Whether Postgres knows the zone - its own database, so the app needs no tzdata."""
+        stmt = select(exists().where(func.pg_timezone_names().table_valued("name").c.name == name))
+        return bool(await self.db.scalar(stmt))
+
+    async def weekly_counts(
+        self, user_id: uuid.UUID, tz: str, weeks: int
+    ) -> tuple[date, dict[date, tuple[int, int]]]:
+        """The current week's Monday in `tz`, and (workouts, sets) of the finished workouts
+        started in each of the last `weeks` weeks there; weeks without any are left out."""
+        this_week = func.date_trunc("week", func.timezone(tz, func.now()))
+        local_week = func.date_trunc("week", func.timezone(tz, WorkoutLog.started_at))
+        rows = (
+            select(
+                cast(local_week, Date).label("week"),
+                WorkoutLog.id.label("workout_id"),
+                LoggedSet.id.label("set_id"),
+            )
+            .outerjoin(LoggedExercise, LoggedExercise.workout_id == WorkoutLog.id)
+            .outerjoin(LoggedSet, LoggedSet.logged_exercise_id == LoggedExercise.id)
+            .where(
+                WorkoutLog.user_id == user_id,
+                WorkoutLog.status == WorkoutStatus.FINISHED,
+                local_week >= this_week - func.make_interval(0, 0, weeks - 1),
+            )
+            .subquery()
+        )
+        stmt = select(
+            rows.c.week, func.count(distinct(rows.c.workout_id)), func.count(rows.c.set_id)
+        ).group_by(rows.c.week)
+        current = await self.db.scalar(select(cast(this_week, Date)))
+        assert current is not None
+        counts = {week: (workouts, sets) for week, workouts, sets in await self.db.execute(stmt)}
+        return current, counts
 
     async def is_session_done(self, plan_session_id: uuid.UUID) -> bool:
         stmt = select(

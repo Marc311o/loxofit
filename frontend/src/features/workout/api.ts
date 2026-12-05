@@ -2,7 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, ApiError } from "@/lib/api";
 import type { Page } from "@/lib/pagination";
-import type { SetWrite, WorkoutDetail, WorkoutFinish, WorkoutQueue, WorkoutSummary } from "./types";
+import type {
+  SetWrite,
+  TrainingSummary,
+  WorkoutDetail,
+  WorkoutFinish,
+  WorkoutQueue,
+  WorkoutSummary,
+} from "./types";
 
 export const HISTORY_PAGE_SIZE = 5;
 
@@ -11,6 +18,7 @@ export const workoutKeys = {
   queue: () => [...workoutKeys.all, "queue"] as const,
   history: (page: number) => [...workoutKeys.all, "history", page] as const,
   detail: (id: string) => [...workoutKeys.all, "detail", id] as const,
+  summary: () => [...workoutKeys.all, "summary"] as const,
 };
 
 /** The active plan's progress, or `null` without an active plan (404 NO_ACTIVE_PLAN). */
@@ -36,10 +44,23 @@ export function useWorkoutHistory(page = 1) {
   });
 }
 
-export function useWorkout(id: string) {
+/** One workout; nothing is fetched while `id` is null. */
+export function useWorkout(id: string | null) {
   return useQuery({
-    queryKey: workoutKeys.detail(id),
+    queryKey: workoutKeys.detail(id ?? ""),
     queryFn: () => api.get<WorkoutDetail>(`/workouts/${id}`),
+    enabled: id !== null,
+  });
+}
+
+/** Weeks start on Monday in the browser's time zone, not the server's. */
+const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+export function useTrainingSummary() {
+  return useQuery({
+    queryKey: workoutKeys.summary(),
+    queryFn: () =>
+      api.get<TrainingSummary>(`/workouts/summary?tz=${encodeURIComponent(TIME_ZONE)}`),
   });
 }
 
@@ -50,6 +71,7 @@ export function useWorkoutChanged() {
     if (workout) queryClient.setQueryData(workoutKeys.detail(workout.id), workout);
     void queryClient.invalidateQueries({ queryKey: workoutKeys.queue() });
     void queryClient.invalidateQueries({ queryKey: [...workoutKeys.all, "history"] });
+    void queryClient.invalidateQueries({ queryKey: workoutKeys.summary() });
   };
 }
 

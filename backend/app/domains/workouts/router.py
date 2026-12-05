@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Path, status
+from fastapi import APIRouter, Path, Query, status
 
 from app.core.errors import ErrorResponse
 from app.core.pagination import Page, PageParamsDep
@@ -10,6 +10,7 @@ from app.domains.workouts.schemas import (
     MAX_SETS_PER_EXERCISE,
     ExerciseReplace,
     SetWrite,
+    TrainingSummary,
     WorkoutDetail,
     WorkoutFinish,
     WorkoutQueue,
@@ -54,6 +55,21 @@ async def get_queue(user: CurrentUser, workouts: WorkoutServiceDep) -> WorkoutQu
 async def close_week(user: CurrentUser, workouts: WorkoutServiceDep) -> WorkoutQueue:
     """Skips the sessions of the current week that were not done."""
     return await workouts.close_week(user)
+
+
+@router.get(
+    "/summary",
+    responses={status.HTTP_422_UNPROCESSABLE_CONTENT: {"model": ErrorResponse}},
+)
+async def get_summary(
+    user: CurrentUser,
+    workouts: WorkoutServiceDep,
+    tz: Annotated[
+        str, Query(max_length=64, description="IANA time zone the weeks start in")
+    ] = "UTC",
+) -> TrainingSummary:
+    """Workouts and sets of the last weeks, and the exercises whose e1RM went up lately."""
+    return await workouts.summary(user, tz)
 
 
 @router.get("/current", responses=_NOT_FOUND)

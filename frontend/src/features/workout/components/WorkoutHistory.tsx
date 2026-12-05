@@ -8,7 +8,7 @@ import { useWorkoutHistory } from "../api";
 import { minutesBetween, useFormatDay } from "../format";
 
 /** The latest finished workouts. */
-export function WorkoutHistory() {
+export function WorkoutHistory({ limit }: { limit?: number }) {
   const { t } = useTranslation("workout");
   const formatDay = useFormatDay();
   const history = useWorkoutHistory();
@@ -16,7 +16,7 @@ export function WorkoutHistory() {
   if (history.isPending) {
     return (
       <Stack spacing={1.25} aria-busy="true">
-        {Array.from({ length: 3 }, (_, index) => (
+        {Array.from({ length: limit ?? 3 }, (_, index) => (
           <Skeleton key={index} variant="rounded" height={68} sx={{ borderRadius: 2 }} />
         ))}
       </Stack>
@@ -32,7 +32,7 @@ export function WorkoutHistory() {
 
   return (
     <Stack spacing={1.25}>
-      {history.data.items.map((workout) => {
+      {history.data.items.slice(0, limit).map((workout) => {
         const meta = [
           formatDay(workout.started_at),
           workout.finished_at &&

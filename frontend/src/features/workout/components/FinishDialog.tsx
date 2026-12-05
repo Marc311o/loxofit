@@ -23,6 +23,7 @@ type FinishDialogProps = {
   setsDone: number;
   setsTotal: number;
   minutes: number;
+  stale: boolean;
   finishing: boolean;
   abandoning: boolean;
   onFinish: (data: WorkoutFinish) => void;
@@ -35,6 +36,7 @@ export function FinishDialog({
   setsDone,
   setsTotal,
   minutes,
+  stale,
   finishing,
   abandoning,
   onFinish,
@@ -74,10 +76,13 @@ export function FinishDialog({
               {t("finish.title")}
             </Typography>
             <Typography color="text.secondary">
-              {t("finish.summary", { done: setsDone, total: setsTotal, minutes })}
+              {stale
+                ? t("finish.summarySets", { done: setsDone, total: setsTotal })
+                : t("finish.summary", { done: setsDone, total: setsTotal, minutes })}
             </Typography>
           </Stack>
 
+          {stale && setsDone > 0 && <Alert severity="info">{t("finish.stale")}</Alert>}
           {setsDone === 0 ? (
             <Alert severity="info">{t("finish.empty")}</Alert>
           ) : (

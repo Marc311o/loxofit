@@ -9,7 +9,7 @@ import { useExerciseDetails } from "@/features/plan/useExerciseDetails";
 import { useLocalizedName } from "@/i18n/useLocalized";
 import { toast } from "@/lib/toast";
 import { useAbandonWorkout, useFinishWorkout, useReplaceExercise } from "../api";
-import { formatClock } from "../format";
+import { formatClock, isStale, useFormatDay } from "../format";
 import { useNow, useWakeLock } from "../hooks";
 import { firstOpenExercise, isDone, setAt, setProgress } from "../sets";
 import type { LoggedExercise, WorkoutDetail } from "../types";
@@ -33,6 +33,8 @@ export function LiveWorkout({ workout }: { workout: WorkoutDetail }) {
   const finish = useFinishWorkout(workout.id);
   const abandon = useAbandonWorkout(workout.id);
   const now = useNow(1000);
+  const formatDay = useFormatDay();
+
   useWakeLock(true);
 
   // undefined - follow the workout: the first exercise still short of its sets
@@ -47,6 +49,7 @@ export function LiveWorkout({ workout }: { workout: WorkoutDetail }) {
   const openId = expandedId === undefined ? (firstOpenExercise(workout)?.id ?? null) : expandedId;
   const progress = setProgress(workout);
   const elapsedS = (now - Date.parse(workout.started_at)) / 1000;
+  const stale = isStale(workout.started_at, now);
   const nameOf = (exercise: LoggedExercise) => {
     const detail = details.get(exercise.exercise_id);
     return detail ? localizedName(detail) : "";
@@ -103,7 +106,7 @@ export function LiveWorkout({ workout }: { workout: WorkoutDetail }) {
     workout.week_number && t("live.week", { week: workout.week_number }),
     workout.is_deload && t("queue.deload"),
     rir !== undefined && `RIR ${rir}`,
-    formatClock(elapsedS),
+    stale ? t("live.startedOn", { day: formatDay(workout.started_at) }) : formatClock(elapsedS),
   ].filter(Boolean);
 
   return (
@@ -160,6 +163,7 @@ export function LiveWorkout({ workout }: { workout: WorkoutDetail }) {
           setsDone={progress.done}
           setsTotal={progress.total}
           minutes={Math.max(1, Math.round(elapsedS / 60))}
+          stale={stale}
           finishing={finish.isPending}
           abandoning={abandon.isPending}
           onFinish={(data) => void leave(finish.mutateAsync(data), t("finish.saved"))}

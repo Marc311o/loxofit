@@ -74,6 +74,7 @@ Wszystkie ścieżki mają prefiks `/api/v1`. Każdy endpoint poza oznaczonymi wy
 | `POST` | `/workouts` | Rozpoczyna trening z sesji aktywnego planu | 201, 401, 404, 409, 422 |
 | `GET` | `/workouts/queue` | Postęp aktywnego planu: bieżący tydzień i następna sesja | 200, 401, 404 |
 | `POST` | `/workouts/queue/close-week` | Pomija niewykonane sesje bieżącego tygodnia | 200, 401, 404, 409 |
+| `GET` | `/workouts/summary` | Treningi i serie z ostatnich tygodni; ćwiczenia, których e1RM ostatnio wzrósł | 200, 401, 422 |
 | `GET` | `/workouts/current` | Trening w toku | 200, 401, 404 |
 | `GET` | `/workouts/{workout_id}` | Trening z ćwiczeniami i seriami | 200, 401, 404, 422 |
 | `PUT` | `/workouts/{workout_id}/exercises/{logged_id}/sets/{set_number}` | Zapisuje lub poprawia serię (powtórzenie niczego nie zmienia) | 200, 401, 404, 409, 422 |

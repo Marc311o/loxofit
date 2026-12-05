@@ -13,7 +13,6 @@ import { AnalysisPage } from "@/features/plan/pages/AnalysisPage";
 import { BaseWeekPage } from "@/features/plan/pages/BaseWeekPage";
 import { PlanLayout } from "@/features/plan/pages/PlanLayout";
 import { PlansPage } from "@/features/plan/pages/PlansPage";
-import { StartPage } from "@/features/plan/pages/StartPage";
 import { WeeksPage } from "@/features/plan/pages/WeeksPage";
 import { ProfilePage } from "@/features/profile/pages/ProfilePage";
 import { WorkoutsPage } from "@/features/workout/pages/WorkoutsPage.tsx";
@@ -24,6 +23,7 @@ import { NotFoundPage } from "@/pages/NotFoundPage";
 import { GeneratorPage } from "@/features/generator/pages/GeneratorPage";
 import { RequireProfile } from "@/features/profile/components/RequireProfile";
 import { OnboardingPage } from "@/features/profile/pages/OnboardingPage";
+import { StartPage } from "@/features/home/pages/StartPage";
 
 export const router = createBrowserRouter([
   // Public
@@ -77,13 +77,12 @@ export const router = createBrowserRouter([
                 ],
               },
               { path: "/workout", element: <WorkoutsPage /> },
-              { path: "/workout/:workoutId", element: <WorkoutPage /> },
               { path: "/profile", element: <ProfilePage /> },
             ],
           },
         ],
       },
-      { path: "/workout/:sessionId", element: <WorkoutPage /> },
+      { path: "/workout/:workoutId", element: <WorkoutPage /> },
     ],
   },
   { path: "*", element: <NotFoundPage /> },

@@ -5,7 +5,7 @@ A workout copies its targets when it starts; the plan's later edits do not chang
 
 import uuid
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated
 
@@ -34,6 +34,7 @@ from app.domains.workouts.exceptions import (
     SessionAlreadyDoneError,
     SessionNotFoundError,
     SetNotFoundError,
+    UnknownTimeZoneError,
     WorkoutEmptyError,
     WorkoutInProgressError,
     WorkoutNotFoundError,
@@ -42,12 +43,16 @@ from app.domains.workouts.exceptions import (
 from app.domains.workouts.models import LoggedExercise, LoggedSet, WorkoutLog
 from app.domains.workouts.repository import WorkoutRepository
 from app.domains.workouts.schemas import (
+    SUMMARY_WEEKS,
+    ExerciseProgress,
     ExerciseReplace,
     LoggedExerciseRead,
     LoggedSetRead,
     QueueSession,
     QueueWeek,
     SetWrite,
+    TrainingSummary,
+    TrainingWeek,
     WarmupSet,
     WorkoutDetail,
     WorkoutFinish,
@@ -58,6 +63,12 @@ from app.domains.workouts.schemas import (
 from app.engine.adaptation import warmup_load
 from app.engine.timing import needs_warmup, rep_range, rest_s, session_duration_s
 from app.engine.types import EngineConfig, ExerciseSpec
+
+# A workout closed this long after its last set ended with that set - the user forgot
+# to press "finish", and the hours in between were no training.
+FINISH_GRACE = timedelta(hours=1)
+PROGRESS_WINDOW = timedelta(days=28)
+PROGRESS_LIMIT = 5
 
 
 def _target_reps(
@@ -273,7 +284,9 @@ class WorkoutService:
         if not any(e.sets for e in workout.exercises):
             raise WorkoutEmptyError()
         workout.status = WorkoutStatus.FINISHED
-        workout.finished_at = datetime.now(UTC)
+        now = datetime.now(UTC)
+        last_set = max(s.completed_at for e in workout.exercises for s in e.sets)
+        workout.finished_at = now if now - last_set <= FINISH_GRACE else last_set
         workout.session_rpe = data.session_rpe
         workout.notes = data.notes
         await self.adaptation.learn(workout)
@@ -287,6 +300,36 @@ class WorkoutService:
         workout.finished_at = datetime.now(UTC)
         await self.db.commit()
         return await self.get(user, workout.id)
+
+    async def summary(self, user: User, tz: str) -> TrainingSummary:
+        """The last weeks in numbers, and the exercises that went up lately."""
+        if not await self.repo.is_time_zone(tz):
+            raise UnknownTimeZoneError()
+        current, counts = await self.repo.weekly_counts(user.id, tz, SUMMARY_WEEKS)
+        weeks = [current - timedelta(weeks=n) for n in reversed(range(SUMMARY_WEEKS))]
+        progress = await self.adaptation.repo.recent_progress(
+            user.id, datetime.now(UTC) - PROGRESS_WINDOW, PROGRESS_LIMIT
+        )
+        return TrainingSummary(
+            weeks=[
+                TrainingWeek(
+                    week_start=week,
+                    workouts=counts.get(week, (0, 0))[0],
+                    sets=counts.get(week, (0, 0))[1],
+                )
+                for week in weeks
+            ],
+            progress=[
+                ExerciseProgress(
+                    exercise_id=a.exercise_id,
+                    previous_e1rm_kg=a.previous_e1rm_kg,
+                    e1rm_kg=a.e1rm_kg,
+                    changed_at=a.created_at,
+                )
+                for a in progress
+                if a.previous_e1rm_kg is not None
+            ],
+        )
 
     # -- helpers ------------------------------------------------------------
 
@@ -448,7 +491,10 @@ def _exercises(
 def _warmup_sets(
     exercise: LoggedExercise, factors: Mapping[int, Decimal], config: EngineConfig
 ) -> list[WarmupSet]:
-    """The ramp-up scheme, with loads when there is a working load to take shares of."""
+    """The ramp-up scheme, with loads when there is a working load to take shares of.
+    None for a bodyweight exercise"""
+    if exercise.exercise_id in factors:
+        return []
     working = exercise.suggested_weight_kg
     if exercise.exercise_id in factors:  # added load is no base for shares of the total
         working = None

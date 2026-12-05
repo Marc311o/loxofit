@@ -48,3 +48,10 @@ export function useFormatWeight() {
     [language],
   );
 }
+
+/** A workout running longer than this was left open - nobody trains for six hours. */
+export const STALE_AFTER_HOURS = 6;
+
+export function isStale(startedIso: string, now: number): boolean {
+  return now - Date.parse(startedIso) > STALE_AFTER_HOURS * 3_600_000;
+}

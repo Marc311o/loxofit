@@ -1,4 +1,6 @@
-from app.core.errors import ConflictError, NotFoundError
+from fastapi import status
+
+from app.core.errors import AppError, ConflictError, NotFoundError
 
 
 class WorkoutNotFoundError(NotFoundError):
@@ -54,3 +56,9 @@ class WorkoutEmptyError(ConflictError):
 class PlanCompletedError(ConflictError):
     code = "PLAN_COMPLETED"
     detail = "Every session of the plan has been done or skipped"
+
+
+class UnknownTimeZoneError(AppError):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    code = "UNKNOWN_TIME_ZONE"
+    detail = "Unknown time zone"

@@ -17,8 +17,10 @@ import { useNavigate } from "react-router";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { FONT_DISPLAY } from "@/styles/theme";
-import { useCloseWeek, useStartWorkout } from "../api";
+import { useCloseWeek, useStartWorkout, useWorkout } from "../api";
 import type { QueueSession, WorkoutQueue } from "../types";
+import { useNow } from "@/features/workout/hooks.ts";
+import { isStale, useFormatDay } from "@/features/workout/format.ts";
 
 const DOT: SxProps<Theme> = {
   width: 28,
@@ -73,6 +75,9 @@ export function QueueCard({ queue }: { queue: WorkoutQueue }) {
   const start = useStartWorkout();
   const closeWeek = useCloseWeek();
   const [confirmClose, setConfirmClose] = useState(false);
+  const current = useWorkout(queue.workout_in_progress_id);
+  const now = useNow(60_000);
+  const formatDay = useFormatDay();
 
   const week = queue.current_week;
   if (!week) return null;
@@ -89,7 +94,12 @@ export function QueueCard({ queue }: { queue: WorkoutQueue }) {
     });
     if (session.state === "finished") return t("queue.state.finished");
     if (session.state === "skipped") return t("queue.state.skipped");
-    if (session.state === "in_progress") return t("queue.state.inProgress");
+    if (session.state === "in_progress") {
+      const startedAt = current.data?.started_at;
+      return startedAt && isStale(startedAt, now)
+        ? t("queue.state.stale", { day: formatDay(startedAt) })
+        : t("queue.state.inProgress");
+    }
     return isNext ? `${t("queue.state.next")} · ${details}` : details;
   };
 
