@@ -6,11 +6,14 @@ import { EmptyState } from "@/components/EmptyState";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { toast } from "@/lib/toast";
 import { useGenerateProgression, usePlanAnalysis } from "../api";
-import { WeekView } from "../components/WeekView";
 import { usePlanOutlet } from "../planOutlet";
 import { useExerciseDetails } from "../useExerciseDetails";
+import { SwappableWeekView } from "@/features/plan/components/SwappableWeekView.tsx";
 
-/** Weeks 2..N as computed by the progression - read-only, edits go through the base week. */
+/**
+ * Weeks 2..N as computed by the progression - read-only, edits go through the base week.
+ * Once the plan has workouts, its exercises can still be swapped here.
+ */
 export function WeeksPage() {
   const { t } = useTranslation("plans");
   const { plan } = usePlanOutlet();
@@ -56,7 +59,7 @@ export function WeeksPage() {
   return (
     <Stack spacing={2}>
       <Typography variant="body2" color="text.secondary">
-        {t("weeks.intro")}
+        {plan.has_workouts ? t("weeks.introLocked") : t("weeks.intro")}
       </Typography>
       <SegmentedControl
         label={t("weeks.pick")}
@@ -75,7 +78,8 @@ export function WeeksPage() {
         {week.is_deload && <Chip size="small" color="warning" label={t("weeks.deload")} />}
       </Stack>
       {week.is_deload && <Alert severity="info">{t("weeks.deloadHint")}</Alert>}
-      <WeekView
+      <SwappableWeekView
+        plan={plan}
         week={week}
         details={details}
         minutes={weekAnalysis?.session_minutes}

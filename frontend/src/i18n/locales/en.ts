@@ -37,6 +37,8 @@ export const en = {
       NO_ACTIVE_PLAN: "You have no active plan.",
       PLAN_ARCHIVED: "Archived plans cannot be changed.",
       PLAN_HAS_WORKOUTS: "A plan with workouts cannot be rebuilt - create a new plan.",
+      PLAN_EXERCISE_NOT_FOUND: "The plan has no such exercise.",
+      EXERCISE_IN_SESSION: "This exercise is already in the session.",
       WORKOUT_NOT_FOUND: "This workout doesn't exist.",
       NO_WORKOUT_IN_PROGRESS: "No workout is in progress.",
       SESSION_NOT_FOUND: "The active plan has no such session.",
@@ -191,6 +193,7 @@ export const en = {
     },
     week: {
       short: "W{{number}}",
+      done: "Done",
       deloadShort: "Deload",
       sets_one: "{{count}} set",
       sets_other: "{{count}} sets",
@@ -203,6 +206,8 @@ export const en = {
     weeks: {
       intro:
         "Weeks computed from the base week: volume rises week by week and RIR falls. To change them, edit the base week and compute again.",
+      introLocked:
+        "Weeks computed from the base week. The plan has workouts, so the weeks can no longer be rebuilt - but any exercise in a session not done yet can be swapped.",
       pick: "Week",
       title: "Week {{number}}",
       rir: "RIR {{rir}}",
@@ -264,6 +269,8 @@ export const en = {
     editor: {
       intro:
         "Set up one training week. Loxofit computes weeks 2-{{last}} from it, adding volume and lowering RIR.",
+      locked:
+        "Workouts were started from this plan, so its weeks can no longer be rebuilt. You can still swap an exercise - the change covers every session not done yet; the ones done stay as trained.",
       loadError: "Could not load the plan.",
       archived: "This plan is archived and can no longer be edited.",
       activeWarning:
@@ -313,6 +320,12 @@ export const en = {
     order: {
       fix: "Reorder",
       hint: "{{isolation}} tires the muscles {{compound}} needs. Compound exercises usually go first.",
+    },
+    swap: {
+      action: "Swap {{exercise}}",
+      title: "Swap {{exercise}}",
+      hint: "The swap covers {{session}} in every week not done yet. The highlighted group is the one the current exercise trains.",
+      done: "Swapped in {{session}} for the rest of the plan",
     },
     picker: {
       title: "Add exercise to {{session}}",
@@ -789,7 +802,10 @@ export const en = {
     },
     swap: {
       title: "Swap {{exercise}}",
-      hint: "The highlighted group is the one the planned exercise trains. The swap is for this workout only.",
+      hint: "The highlighted group is the one the planned exercise trains.",
+      inPlan: "Also in the plan",
+      inPlanHint: "In {{session}} of every week not done yet",
+      inPlanDone: "Swapped in {{session}} for the rest of the plan",
     },
     finish: {
       title: "Finish workout",

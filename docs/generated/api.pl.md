@@ -52,6 +52,7 @@ Wszystkie ścieżki mają prefiks `/api/v1`. Każdy endpoint poza oznaczonymi wy
 | `POST` | `/plans/{plan_id}/activate` | Ustawia plan jako aktywny | 200, 401, 404, 409, 422 |
 | `PUT` | `/plans/{plan_id}/base-week` | Zastępuje tydzień bazowy (tydzień 1) | 200, 401, 404, 409, 422 |
 | `PUT` | `/plans/{plan_id}/muscle-targets` | Ustawia priorytety mięśni | 200, 401, 404, 409, 422 |
+| `PUT` | `/plans/{plan_id}/exercises/{entry_id}/exercise` | Zamienia ćwiczenie we wszystkich tygodniach, poza wykonanymi sesjami | 200, 401, 404, 409, 422 |
 | `POST` | `/plans/{plan_id}/progression` | Wylicza tygodnie 2..n z tygodnia bazowego | 200, 401, 404, 409, 422 |
 | `GET` | `/plans/{plan_id}/analysis` | Ocenia plan: objętość na mięsień, czas, problemy | 200, 401, 404, 409, 422 |
 

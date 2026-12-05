@@ -22,7 +22,9 @@ Każda odpowiedź z błędem ma postać `{"detail": ..., "code": ...}`; frontend
 | `MODEL_CONFIG_NOT_FOUND` | 404 | Konfiguracja modelu nie istnieje |
 | `DEFAULT_CONFIG_MISSING` | 500 | Brak domyślnej konfiguracji modelu |
 | `NO_ACTIVE_PLAN` | 404 | Użytkownik nie ma aktywnego planu |
+| `PLAN_EXERCISE_NOT_FOUND` | 404 | Plan nie ma takiej pozycji ćwiczenia |
 | `PLAN_NOT_FOUND` | 404 | Plan nie istnieje |
+| `EXERCISE_IN_SESSION` | 409 | To ćwiczenie jest już w tej sesji |
 | `PLAN_ARCHIVED` | 409 | Zarchiwizowanego planu nie można zmieniać |
 | `PLAN_HAS_WORKOUTS` | 409 | Tygodni planu z treningami nie można zmieniać - trzeba utworzyć nowy plan |
 | `PLAN_INCOMPLETE` | 409 | Przed aktywacją trzeba wyliczyć wszystkie tygodnie planu |
