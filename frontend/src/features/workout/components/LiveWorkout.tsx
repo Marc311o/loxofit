@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Button, Stack } from "@mui/material";
+import { Button, FormControlLabel, Stack, Switch, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -17,6 +17,8 @@ import { ExerciseCard } from "./ExerciseCard";
 import { FinishDialog } from "./FinishDialog";
 import { RestTimerBar, type Rest } from "./RestTimerBar";
 import { WorkoutHeader } from "./WorkoutHeader";
+import { planKeys } from "@/features/plan/api.ts";
+import { useQueryClient } from "@tanstack/react-query";
 
 const REST_EXTENSION_S = 15;
 
@@ -42,6 +44,8 @@ export function LiveWorkout({ workout }: { workout: WorkoutDetail }) {
   const [warmupTicks, setWarmupTicks] = useState<Record<string, number[]>>({});
   const [rest, setRest] = useState<Rest | null>(null);
   const [swapping, setSwapping] = useState<LoggedExercise | null>(null);
+  const [swapInPlan, setSwapInPlan] = useState(false);
+  const queryClient = useQueryClient();
   const [infoId, setInfoId] = useState<number | null>(null);
   const [finishOpen, setFinishOpen] = useState(false);
 
@@ -135,7 +139,10 @@ export function LiveWorkout({ workout }: { workout: WorkoutDetail }) {
             warmupTicks={new Set(warmupTicks[exercise.id])}
             onWarmupTick={(index) => toggleWarmup(exercise.id, index)}
             onSetLogged={(updated) => onSetLogged(updated, exercise.id)}
-            onSwap={() => setSwapping(exercise)}
+            onSwap={() => {
+              setSwapInPlan(false);
+              setSwapping(exercise);
+            }}
             onInfo={() => setInfoId(exercise.exercise_id)}
           />
         ))}
@@ -181,10 +188,41 @@ export function LiveWorkout({ workout }: { workout: WorkoutDetail }) {
           }
           suggestedGroups={swappingGroup ? [swappingGroup] : []}
           initialGroup={swappingGroup}
+          footer={
+            // only an exercise that came from the plan has a place there to swap
+            swapping.prescribed_exercise_id && (
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={swapInPlan}
+                    onChange={(event) => setSwapInPlan(event.target.checked)}
+                  />
+                }
+                label={
+                  <Stack>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                      {t("swap.inPlan")}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {t("swap.inPlanHint", { session: workout.session_name })}
+                    </Typography>
+                  </Stack>
+                }
+              />
+            )
+          }
           onPick={(exerciseId) =>
             replace.mutate(
-              { loggedId: swapping.id, exerciseId },
-              { onSuccess: () => setSwapping(null) },
+              { loggedId: swapping.id, exerciseId, inPlan: swapInPlan },
+              {
+                onSuccess: () => {
+                  if (swapInPlan) {
+                    void queryClient.invalidateQueries({ queryKey: planKeys.all });
+                    toast.success(t("swap.inPlanDone", { session: workout.session_name }));
+                  }
+                  setSwapping(null);
+                },
+              },
             )
           }
           onClose={() => setSwapping(null)}

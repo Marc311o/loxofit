@@ -50,6 +50,7 @@ import { usePlanOutlet } from "../planOutlet";
 import { MAX_SESSIONS_PER_WEEK, type PlanDetail } from "../types";
 import { type SaveStatus, useBaseWeekDraft } from "../useBaseWeekDraft";
 import { useExerciseDetails } from "../useExerciseDetails";
+import { SwappableWeekView } from "@/features/plan/components/SwappableWeekView.tsx";
 
 type Dialog =
   | { kind: "newSession" }
@@ -66,10 +67,32 @@ const collision: CollisionDetection = (args) => {
 
 export function BaseWeekPage() {
   const { plan } = usePlanOutlet();
-  return plan.status === "archived" ? (
-    <ArchivedBaseWeek plan={plan} />
-  ) : (
-    <BaseWeekEditor key={plan.id} plan={plan} />
+  if (plan.status === "archived") return <ArchivedBaseWeek plan={plan} />;
+  if (plan.has_workouts) return <LockedBaseWeek plan={plan} />;
+  return <BaseWeekEditor key={plan.id} plan={plan} />;
+}
+
+/** Workouts were started from the plan: the week can't be rebuilt, only exercises swapped. */
+function LockedBaseWeek({ plan }: { plan: PlanDetail }) {
+  const { t } = useTranslation("plans");
+  const base = plan.weeks[0];
+  const analysis = usePlanAnalysis(plan.id);
+  const { details } = useExerciseDetails(
+    base?.sessions.flatMap((s) => s.exercises.map((e) => e.exercise_id)) ?? [],
+  );
+  return (
+    <Stack spacing={2}>
+      <Alert severity="info">{t("editor.locked")}</Alert>
+      {base && (
+        <SwappableWeekView
+          plan={plan}
+          week={base}
+          details={details}
+          minutes={analysis.data?.weeks[0]?.session_minutes}
+          assumptions={analysis.data?.assumptions}
+        />
+      )}
+    </Stack>
   );
 }
 

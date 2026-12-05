@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import SearchRounded from "@mui/icons-material/SearchRounded";
@@ -21,6 +21,7 @@ import {
   Typography,
   useMediaQuery,
   type Theme,
+  DialogActions,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
@@ -40,6 +41,7 @@ type ExercisePickerDialogProps = {
   excludedIds: ReadonlySet<number>;
   suggestedGroups: MuscleGroup[];
   initialGroup?: MuscleGroup;
+  footer?: ReactNode;
   onPick: (exerciseId: number) => void;
   onClose: () => void;
 };
@@ -55,6 +57,7 @@ export function ExercisePickerDialog({
   excludedIds,
   suggestedGroups,
   initialGroup,
+  footer,
   onPick,
   onClose,
 }: ExercisePickerDialogProps) {
@@ -248,6 +251,9 @@ export function ExercisePickerDialog({
           />
         )}
       </DialogContent>
+      {footer && (
+        <DialogActions sx={{ justifyContent: "flex-start", px: 3 }}>{footer}</DialogActions>
+      )}
       {infoId !== null && (
         <ExerciseInfoDialog exerciseId={infoId} onClose={() => setInfoId(null)} />
       )}

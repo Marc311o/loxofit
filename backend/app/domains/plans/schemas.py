@@ -67,11 +67,24 @@ class PlanSummary(ORMSchema):
 class PlanDetail(PlanSummary):
     weeks: list[PlanWeekRead]
     muscle_targets: list[MuscleTargetRead]
+    has_workouts: bool = Field(
+        default=False,
+        description="Workouts were started from it: its weeks can no longer be rebuilt, "
+        "only its exercises swapped",
+    )
+    done_session_ids: list[uuid.UUID] = Field(
+        default_factory=list,
+        description="Sessions finished or skipped - a swap leaves them as they were trained",
+    )
 
 
 # ---------------------------------------------------------------------------
 # Write
 # ---------------------------------------------------------------------------
+
+
+class PlanExerciseReplace(WriteSchema):
+    exercise_id: int = Field(gt=0)
 
 
 class PlanCreate(WriteSchema):
