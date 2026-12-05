@@ -87,6 +87,7 @@ finish_workout = "Kończy trening"
 abandon_workout = "Porzuca trening; sesja zostaje w kolejce"
 get_queue = "Postęp aktywnego planu: bieżący tydzień i następna sesja"
 close_week = "Pomija niewykonane sesje bieżącego tygodnia"
+get_summary = "Treningi i serie z ostatnich tygodni; ćwiczenia, których e1RM ostatnio wzrósł"
 
 [errors]
 title = "Kody błędów"
@@ -139,6 +140,7 @@ SESSION_ALREADY_DONE = "Ta sesja została już wykonana lub pominięta"
 EXERCISE_HAS_SETS = "Ćwiczenia z zapisanymi seriami nie można zamienić"
 WORKOUT_EMPTY = "Treningu bez serii nie można zakończyć - można go porzucić"
 PLAN_COMPLETED = "Wszystkie sesje planu zostały wykonane lub pominięte"
+UNKNOWN_TIME_ZONE = "Nieznana strefa czasowa"
 
 [diagrams.architecture]
 browser = "Przeglądarka"

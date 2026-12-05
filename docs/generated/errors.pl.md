@@ -45,3 +45,4 @@ Każda odpowiedź z błędem ma postać `{"detail": ..., "code": ...}`; frontend
 | `WORKOUT_EMPTY` | 409 | Treningu bez serii nie można zakończyć - można go porzucić |
 | `WORKOUT_IN_PROGRESS` | 409 | Inny trening jest w toku - najpierw trzeba go zakończyć lub porzucić |
 | `WORKOUT_NOT_IN_PROGRESS` | 409 | Trening się zakończył i nie można go zmieniać |
+| `UNKNOWN_TIME_ZONE` | 422 | Nieznana strefa czasowa |

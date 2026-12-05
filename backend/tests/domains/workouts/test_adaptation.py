@@ -216,6 +216,9 @@ async def test_pull_ups_count_the_body(
         client, auth_headers, session_id(active_plan, position=2), pull_up
     )
     assert workout["exercises"][0]["bodyweight_factor"] == "1.00"
+    # a warm-up the engine times, but no percentages of the added load to show
+    assert workout["exercises"][0]["warm_up"] is True
+    assert workout["exercises"][0]["warmup_sets"] == []
 
     await finish_with(client, auth_headers, workout, weight_kg=10, reps=8, rir=2)
 

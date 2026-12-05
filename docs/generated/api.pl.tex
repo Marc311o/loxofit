@@ -63,6 +63,7 @@ Metoda & Ścieżka & Opis & Odpowiedzi \\
 \texttt{POST} & \texttt{/\allowbreak{}workouts} & Rozpoczyna trening z sesji aktywnego planu & 201, 401, 404, 409 \\
 \texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}queue} & Postęp aktywnego planu: bieżący tydzień i następna sesja & 200, 401, 404 \\
 \texttt{POST} & \texttt{/\allowbreak{}workouts/\allowbreak{}queue/\allowbreak{}close-week} & Pomija niewykonane sesje bieżącego tygodnia & 200, 401, 404, 409 \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}summary} & Treningi i serie z ostatnich tygodni; ćwiczenia, których e1RM ostatnio wzrósł & 200, 401 \\
 \texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}current} & Trening w toku & 200, 401, 404 \\
 \texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}} & Trening z ćwiczeniami i seriami & 200, 401, 404 \\
 \texttt{PUT} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}exercises/\allowbreak{}\{logged\_id\}/\allowbreak{}sets/\allowbreak{}\{set\_number\}} & Zapisuje lub poprawia serię (powtórzenie niczego nie zmienia) & 200, 401, 404, 409 \\

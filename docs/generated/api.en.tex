@@ -63,6 +63,7 @@ Method & Path & Description & Responses \\
 \texttt{POST} & \texttt{/\allowbreak{}workouts} & Starts a workout from a session of the active plan & 201, 401, 404, 409 \\
 \texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}queue} & Progress of the active plan: the current week and the next session & 200, 401, 404 \\
 \texttt{POST} & \texttt{/\allowbreak{}workouts/\allowbreak{}queue/\allowbreak{}close-week} & Skips the sessions of the current week that were not done & 200, 401, 404, 409 \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}summary} & Workouts and sets of the last weeks; exercises whose e1RM went up lately & 200, 401 \\
 \texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}current} & The workout in progress & 200, 401, 404 \\
 \texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}} & A workout with its exercises and sets & 200, 401, 404 \\
 \texttt{PUT} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}exercises/\allowbreak{}\{logged\_id\}/\allowbreak{}sets/\allowbreak{}\{set\_number\}} & Saves or corrects a set (repeating it changes nothing) & 200, 401, 404, 409 \\

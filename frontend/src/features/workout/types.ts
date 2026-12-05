@@ -84,3 +84,23 @@ export type WorkoutQueue = {
 
 export type SetWrite = { weight_kg: string; reps: number; rir: number | null };
 export type WorkoutFinish = { session_rpe: number | null; notes: string | null };
+
+export type TrainingWeek = {
+  /** Monday of the week, "2026-11-30". */
+  week_start: string;
+  workouts: number;
+  sets: number;
+};
+
+export type ExerciseProgress = {
+  exercise_id: number;
+  previous_e1rm_kg: string;
+  e1rm_kg: string;
+  changed_at: string;
+};
+
+export type TrainingSummary = {
+  /** The last weeks, oldest first - the current one last. */
+  weeks: TrainingWeek[];
+  progress: ExerciseProgress[];
+};

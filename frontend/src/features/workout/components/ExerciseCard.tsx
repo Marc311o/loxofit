@@ -1,6 +1,7 @@
 import { useState } from "react";
 import AddRounded from "@mui/icons-material/AddRounded";
 import CheckRounded from "@mui/icons-material/CheckRounded";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import SwapHorizRounded from "@mui/icons-material/SwapHorizRounded";
 import {
@@ -8,7 +9,6 @@ import {
   Button,
   ButtonBase,
   Card,
-  Chip,
   Collapse,
   IconButton,
   Skeleton,
@@ -61,7 +61,7 @@ export function ExerciseCard({
   const saveSet = useSaveSet(workoutId);
   const deleteSet = useDeleteSet(workoutId);
   const [added, setAdded] = useState(0);
-  const [showWarmup, setShowWarmup] = useState(exercise.sets.length === 0);
+  const [showWarmup, setShowWarmup] = useState(false);
 
   const done = isDone(exercise);
   const bodyweight = isBodyweight(exercise);
@@ -82,6 +82,10 @@ export function ExerciseCard({
     `RIR ${exercise.target_rir}`,
     exercise.rest_seconds && t("exercise.rest", { time: formatClock(exercise.rest_seconds) }),
   ].filter(Boolean);
+  // the engine's load: added to the body for a bodyweight exercise
+  const suggestionText = suggestion
+    ? t(bodyweight ? "exercise.suggestionAdded" : "exercise.suggestion", { weight: suggestion })
+    : t(bodyweight ? "exercise.firstTimeBodyweight" : "exercise.firstTime");
 
   const titleId = `exercise-${exercise.id}`;
   return (
@@ -135,7 +139,13 @@ export function ExerciseCard({
           </Typography>
           {expanded && (
             <Typography variant="body2" color="text.secondary">
-              {meta.join(" · ")}
+              {meta.join(" · ")} ·{" "}
+              <Box
+                component="span"
+                sx={suggestion ? { color: "primary.main", fontWeight: 600 } : undefined}
+              >
+                {suggestionText}
+              </Box>
             </Typography>
           )}
         </Stack>
@@ -149,28 +159,25 @@ export function ExerciseCard({
 
       <Collapse in={expanded} unmountOnExit>
         <Stack spacing={1.5} sx={{ px: { xs: 1.5, sm: 2.5 }, pb: { xs: 1.5, sm: 2 } }}>
-          <Stack direction="row" sx={{ flexWrap: "wrap", gap: 0.75, alignItems: "center" }}>
-            <Chip
-              size="small"
-              color={suggestion ? "primary" : "default"}
-              variant={suggestion ? "filled" : "outlined"}
-              label={
-                suggestion
-                  ? t(bodyweight ? "exercise.suggestedAdded" : "exercise.suggested", {
-                      weight: suggestion,
-                    })
-                  : t(bodyweight ? "exercise.noSuggestionBodyweight" : "exercise.noSuggestion")
-              }
-              sx={suggestion ? { bgcolor: "primary.light", color: "primary.dark" } : undefined}
-            />
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
             {exercise.warmup_sets.length > 0 && (
-              <Chip
+              <Button
                 size="small"
-                variant={showWarmup ? "filled" : "outlined"}
-                label={t("warmup.title")}
+                color="inherit"
                 onClick={() => setShowWarmup((v) => !v)}
-                aria-pressed={showWarmup}
-              />
+                aria-expanded={showWarmup}
+                endIcon={
+                  <ExpandMoreRounded
+                    sx={{
+                      transform: showWarmup ? "rotate(180deg)" : undefined,
+                      transition: "transform 150ms",
+                    }}
+                  />
+                }
+                sx={{ color: "text.secondary", px: 1 }}
+              >
+                {t("warmup.toggle", { count: exercise.warmup_sets.length })}
+              </Button>
             )}
             <Box sx={{ flex: 1 }} />
             <IconButton size="small" onClick={onInfo} aria-label={t("exercise.info")}>
@@ -216,7 +223,6 @@ export function ExerciseCard({
                 !saved && setNumber === rows && setNumber > exercise.target_sets && added > 0;
               return (
                 <SetRow
-                  // a new key after every save starts the row from the logged values
                   key={`${setNumber}-${saved?.weight_kg}-${saved?.reps}-${saved?.rir}`}
                   exercise={exercise}
                   setNumber={setNumber}

@@ -49,7 +49,7 @@ export function RestTimerBar({ rest, onExtend, onDismiss }: RestTimerBarProps) {
         maxWidth: 696,
         zIndex: "appBar",
         overflow: "hidden",
-        borderRadius: 3,
+        // borderRadius: 2,
         bgcolor: over ? "primary.main" : "text.primary",
         color: "common.white",
         transition: "background-color 200ms",

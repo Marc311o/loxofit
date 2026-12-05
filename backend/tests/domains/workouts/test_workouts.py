@@ -1,9 +1,11 @@
 """Workouts: start from the active plan, log sets, replace an exercise, finish or abandon."""
 
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domains.adaptation.enums import AdjustmentReason
@@ -11,6 +13,7 @@ from app.domains.adaptation.models import LoadAdjustment
 from app.domains.model_config.models import ModelConfig
 from app.domains.users.models import User
 from app.domains.users.service import UserService
+from app.domains.workouts.models import LoggedSet, WorkoutLog
 from tests.conftest import API
 from tests.domains.conftest import Catalog
 from tests.domains.workouts.conftest import PLANS, WORKOUTS, log_set, session_id, set_url, start
@@ -343,6 +346,25 @@ async def test_finished_workout_cannot_be_changed(
     )
     assert response.status_code == 409
     assert response.json()["code"] == "WORKOUT_NOT_IN_PROGRESS"
+
+
+async def test_a_workout_finished_hours_later_ends_with_its_last_set(
+    client: AsyncClient, auth_headers: dict, active_plan: dict, db: AsyncSession
+) -> None:
+    workout = await start(client, auth_headers, session_id(active_plan))
+    await log_set(client, auth_headers, workout)
+    # started six hours ago, the last set five hours ago - "finish" was forgotten until now
+    last_set = datetime.now(UTC) - timedelta(hours=5)
+    await db.execute(update(WorkoutLog).values(started_at=last_set - timedelta(hours=1)))
+    await db.execute(update(LoggedSet).values(completed_at=last_set))
+    await db.flush()
+
+    response = await client.post(
+        f"{WORKOUTS}/{workout['id']}/finish", json={}, headers=auth_headers
+    )
+
+    assert response.status_code == 200, response.text
+    assert datetime.fromisoformat(response.json()["finished_at"]) == last_set
 
 
 async def test_empty_workout_cannot_be_finished(
