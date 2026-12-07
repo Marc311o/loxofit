@@ -38,6 +38,8 @@ export const pl: Messages = {
       NO_ACTIVE_PLAN: "Nie masz aktywnego planu.",
       PLAN_ARCHIVED: "Zarchiwizowanego planu nie można zmieniać.",
       PLAN_HAS_WORKOUTS: "Planu z treningami nie można przebudować - utwórz nowy plan.",
+      PLAN_EXERCISE_NOT_FOUND: "Plan nie ma takiego ćwiczenia.",
+      EXERCISE_IN_SESSION: "To ćwiczenie jest już w tej sesji.",
       WORKOUT_NOT_FOUND: "Ten trening nie istnieje.",
       NO_WORKOUT_IN_PROGRESS: "Żaden trening nie jest w toku.",
       SESSION_NOT_FOUND: "Aktywny plan nie ma takiej sesji.",
@@ -197,6 +199,7 @@ export const pl: Messages = {
     },
     week: {
       short: "T{{number}}",
+      done: "Zrobiona",
       deloadShort: "Deload",
       sets_one: "{{count}} seria",
       sets_few: "{{count}} serie",
@@ -211,6 +214,8 @@ export const pl: Messages = {
     weeks: {
       intro:
         "Tygodnie wyliczone z tygodnia bazowego: objętość rośnie z tygodnia na tydzień, a RIR spada. Żeby je zmienić, edytuj tydzień bazowy i wylicz je ponownie.",
+      introLocked:
+        "Tygodnie wyliczone z tygodnia bazowego. Plan ma już treningi, więc tygodni nie da się przebudować - ale każde ćwiczenie w niewykonanej sesji możesz zamienić.",
       pick: "Tydzień",
       title: "Tydzień {{number}}",
       rir: "RIR {{rir}}",
@@ -272,6 +277,8 @@ export const pl: Messages = {
     editor: {
       intro:
         "Ułóż jeden tydzień treningowy. Loxofit wyliczy z niego tygodnie 2-{{last}}, zwiększając objętość i obniżając RIR.",
+      locked:
+        "Z tego planu były już treningi, więc jego tygodni nie da się przebudować. Ćwiczenie możesz zamienić - zmiana obejmie wszystkie niewykonane sesje, a wykonane zostaną takie, jak były trenowane.",
       loadError: "Nie udało się wczytać planu.",
       archived: "Ten plan jest zarchiwizowany i nie można go już edytować.",
       activeWarning:
@@ -323,6 +330,12 @@ export const pl: Messages = {
     order: {
       fix: "Uporządkuj",
       hint: "{{isolation}} zmęczy mięśnie potrzebne w ćwiczeniu {{compound}}. Ćwiczenia wielostawowe zwykle wykonuje się najpierw.",
+    },
+    swap: {
+      action: "Zamień {{exercise}}",
+      title: "Zamień: {{exercise}}",
+      hint: "Zamiana obejmie sesję „{{session}}” we wszystkich niewykonanych tygodniach. Wyróżniona grupa to ta, którą trenuje obecne ćwiczenie.",
+      done: "Zamienione w sesji „{{session}}” do końca planu",
     },
     picker: {
       title: "Dodaj ćwiczenie do: {{session}}",
@@ -379,10 +392,6 @@ export const pl: Messages = {
       weekScore: "Ocena tygodnia: {{score}}",
       timesTitle: "Czas sesji · tydzień {{number}}",
       minutesOf: "{{minutes}} / {{limit}} min",
-    },
-    swap: {
-      hint: "Zamiana obejmie sesję „{{session}}” we wszystkich niewykonanych tygodniach. Wyróżniona grupa to ta, którą trenuje obecne ćwiczenie.",
-      done: "Zamienione w sesji „{{session}}” do końca planu",
     },
   },
   generator: {
@@ -897,7 +906,10 @@ export const pl: Messages = {
     },
     swap: {
       title: "Zamień: {{exercise}}",
-      hint: "Wyróżniona grupa to ta, którą trenuje zaplanowane ćwiczenie. Zamiana dotyczy tylko tego treningu.",
+      hint: "Wyróżniona grupa to ta, którą trenuje zaplanowane ćwiczenie.",
+      inPlan: "Także w planie",
+      inPlanHint: "W sesji „{{session}}” we wszystkich niewykonanych tygodniach",
+      inPlanDone: "Zamienione w sesji „{{session}}” do końca planu",
     },
     finish: {
       title: "Zakończ trening",
