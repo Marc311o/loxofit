@@ -131,6 +131,11 @@ class SetWrite(WriteSchema):
 
 class ExerciseReplace(WriteSchema):
     exercise_id: int
+    in_plan: bool = Field(
+        default=False,
+        description="Also in the plan: the same exercise slot in every session not done yet. "
+        "No effect on a workout outside a plan",
+    )
 
 
 class WorkoutFinish(WriteSchema):

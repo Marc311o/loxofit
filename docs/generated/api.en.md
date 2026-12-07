@@ -52,6 +52,7 @@ All paths are under `/api/v1`. Every endpoint needs a JWT access token unless ma
 | `POST` | `/plans/{plan_id}/activate` | Makes the plan the active one | 200, 401, 404, 409, 422 |
 | `PUT` | `/plans/{plan_id}/base-week` | Replaces the base week (week 1) | 200, 401, 404, 409, 422 |
 | `PUT` | `/plans/{plan_id}/muscle-targets` | Sets muscle priorities | 200, 401, 404, 409, 422 |
+| `PUT` | `/plans/{plan_id}/exercises/{entry_id}/exercise` | Swaps an exercise in every week, except the sessions done | 200, 401, 404, 409, 422 |
 | `POST` | `/plans/{plan_id}/progression` | Computes weeks 2..n from the base week | 200, 401, 404, 409, 422 |
 | `GET` | `/plans/{plan_id}/analysis` | Scores the plan: volume per muscle, time, issues | 200, 401, 404, 409, 422 |
 

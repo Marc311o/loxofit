@@ -898,8 +898,6 @@ export const pl: Messages = {
     swap: {
       title: "Zamień: {{exercise}}",
       hint: "Wyróżniona grupa to ta, którą trenuje zaplanowane ćwiczenie. Zamiana dotyczy tylko tego treningu.",
-      inPlanHint: "W sesji „{{session}}” we wszystkich niewykonanych tygodniach",
-      inPlanDone: "Zamienione w sesji „{{session}}” do końca planu",
     },
     finish: {
       title: "Zakończ trening",

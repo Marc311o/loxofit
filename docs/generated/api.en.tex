@@ -47,6 +47,7 @@ Method & Path & Description & Responses \\
 \texttt{POST} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}activate} & Makes the plan the active one & 200, 401, 404, 409 \\
 \texttt{PUT} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}base-week} & Replaces the base week (week 1) & 200, 401, 404, 409 \\
 \texttt{PUT} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}muscle-targets} & Sets muscle priorities & 200, 401, 404, 409 \\
+\texttt{PUT} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}exercises/\allowbreak{}\{entry\_id\}/\allowbreak{}exercise} & Swaps an exercise in every week, except the sessions done & 200, 401, 404, 409 \\
 \texttt{POST} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}progression} & Computes weeks 2..n from the base week & 200, 401, 404, 409 \\
 \texttt{GET} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}analysis} & Scores the plan: volume per muscle, time, issues & 200, 401, 404, 409 \\
 \addlinespace

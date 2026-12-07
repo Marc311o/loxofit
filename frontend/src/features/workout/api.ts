@@ -113,13 +113,21 @@ export function useDeleteSet(workoutId: string) {
   });
 }
 
-/** Another exercise in this workout only - the plan stays as it is. */
+type ExerciseSwap = {
+  loggedId: string;
+  exerciseId: number;
+  /** Also in the plan: the same slot in every session not done yet. */
+  inPlan: boolean;
+};
+
+/** Another exercise in this workout - and with `inPlan`, in the rest of the plan. */
 export function useReplaceExercise(workoutId: string) {
   const onChanged = useWorkoutChanged();
   return useMutation({
-    mutationFn: ({ loggedId, exerciseId }: { loggedId: string; exerciseId: number }) =>
+    mutationFn: ({ loggedId, exerciseId, inPlan }: ExerciseSwap) =>
       api.put<WorkoutDetail>(`/workouts/${workoutId}/exercises/${loggedId}/exercise`, {
         exercise_id: exerciseId,
+        in_plan: inPlan,
       }),
     onSuccess: onChanged,
   });

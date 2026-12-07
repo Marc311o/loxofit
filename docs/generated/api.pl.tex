@@ -47,6 +47,7 @@ Metoda & Ścieżka & Opis & Odpowiedzi \\
 \texttt{POST} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}activate} & Ustawia plan jako aktywny & 200, 401, 404, 409 \\
 \texttt{PUT} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}base-week} & Zastępuje tydzień bazowy (tydzień 1) & 200, 401, 404, 409 \\
 \texttt{PUT} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}muscle-targets} & Ustawia priorytety mięśni & 200, 401, 404, 409 \\
+\texttt{PUT} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}exercises/\allowbreak{}\{entry\_id\}/\allowbreak{}exercise} & Zamienia ćwiczenie we wszystkich tygodniach, poza wykonanymi sesjami & 200, 401, 404, 409 \\
 \texttt{POST} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}progression} & Wylicza tygodnie 2..n z tygodnia bazowego & 200, 401, 404, 409 \\
 \texttt{GET} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}analysis} & Ocenia plan: objętość na mięsień, czas, problemy & 200, 401, 404, 409 \\
 \addlinespace

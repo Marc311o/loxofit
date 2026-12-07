@@ -23,7 +23,9 @@ Every error response is `{"detail": ..., "code": ...}`; the frontend translates 
 | `MODEL_CONFIG_NOT_FOUND` | 404 | Model config not found |
 | `DEFAULT_CONFIG_MISSING` | 500 | Default model configuration is not available |
 | `NO_ACTIVE_PLAN` | 404 | No active plan |
+| `PLAN_EXERCISE_NOT_FOUND` | 404 | The plan has no such exercise entry |
 | `PLAN_NOT_FOUND` | 404 | Plan not found |
+| `EXERCISE_IN_SESSION` | 409 | The exercise is already in this session |
 | `PLAN_ARCHIVED` | 409 | Archived plan cannot be modified |
 | `PLAN_HAS_WORKOUTS` | 409 | The weeks of a plan with workouts cannot be changed - create a new plan instead |
 | `PLAN_INCOMPLETE` | 409 | All weeks of the plan must be generated before activation |

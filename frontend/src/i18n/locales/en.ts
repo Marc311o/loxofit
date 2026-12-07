@@ -858,8 +858,6 @@ export const en = {
     swap: {
       title: "Swap {{exercise}}",
       hint: "The highlighted group is the one the planned exercise trains. The swap is for this workout only.",
-      inPlanHint: "In “{{session}}” of every week not done yet",
-      inPlanDone: "Swapped in “{{session}}” for the rest of the plan",
     },
     finish: {
       title: "Finish workout",

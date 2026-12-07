@@ -51,6 +51,10 @@ export type PlanSummary = {
 export type PlanDetail = PlanSummary & {
   weeks: PlanWeek[];
   muscle_targets: MuscleTarget[];
+  /** Workouts were started from it: its weeks can't be rebuilt, only exercises swapped. */
+  has_workouts: boolean;
+  /** Sessions finished or skipped - a swap leaves them as they were trained. */
+  done_session_ids: string[];
 };
 
 // ---------------------------------------------------------------------------
