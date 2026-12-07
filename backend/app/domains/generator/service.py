@@ -128,7 +128,8 @@ class GeneratorService:
     async def save_as_plan(
         self, user: User, run_id: uuid.UUID, data: SaveGeneratedPlan
     ) -> PlanDetail:
-        """A draft plan from the generated base week, scored with the generation's config."""
+        """A draft plan from the generated base week, scored with the generation's config,
+        with all its weeks computed - it can be activated right away."""
         run = await self._get_done(user, run_id)
         if run.plan_id is not None:
             raise GenerationAlreadySavedError()
@@ -159,7 +160,7 @@ class GeneratorService:
         )
         await self.repo.set(run.id, plan_id=plan.id)
         await self.db.commit()
-        return plan
+        return await self.plans.generate_progression(user, plan.id)
 
     # -- helpers ------------------------------------------------------------
 

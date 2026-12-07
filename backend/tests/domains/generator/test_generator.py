@@ -24,6 +24,7 @@ from tests.conftest import API
 from tests.domains.conftest import Catalog
 
 RUNS = f"{API}/generator/runs"
+PLANS = f"{API}/plans"
 FULL_BODY_2 = {"template": "full_body", "sessions": [{"weekday": 1}, {"weekday": 4}]}
 
 
@@ -214,7 +215,9 @@ async def test_analysis_and_saving_as_a_plan(
     assert [[(e["exercise_id"], e["sets"]) for e in s["exercises"]] for s in sessions] == [
         [(e["exercise_id"], e["sets"]) for e in s["exercises"]] for s in run["sessions"]
     ]
-
+    assert [w["week_number"] for w in plan["weeks"]] == [1, 2, 3, 4]
+    activated = await client.post(f"{PLANS}/{plan['id']}/activate", headers=auth_headers)
+    assert activated.status_code == 200, activated.text
     again = await client.post(f"{url}/plan", json={"name": "Twice"}, headers=auth_headers)
     assert again.status_code == 409
     assert again.json()["code"] == "GENERATION_ALREADY_SAVED"
