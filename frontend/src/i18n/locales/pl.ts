@@ -62,6 +62,7 @@ export const pl: Messages = {
       NO_EXERCISES_FOR_SESSION:
         "Z Twoim sprzętem nie ma ćwiczeń dla jednej z sesji. Dodaj sprzęt albo zmień podział.",
       INCORRECT_PASSWORD: "Nieprawidłowe hasło.",
+      TOO_MANY_LOGIN_ATTEMPTS: "Za dużo nieudanych logowań. Spróbuj ponownie za kilka minut.",
     },
   },
   nav: {
@@ -413,6 +414,24 @@ export const pl: Messages = {
       pull: "Pull",
     },
     form: {
+      uneven: {
+        pushPullLegs_one:
+          "Push / pull / nogi domyka się co 3 sesje. Przy {{count}} sesji w tygodniu część partii w ogóle nie trenujesz - najlepiej 3 lub 6.",
+        pushPullLegs_few:
+          "Push / pull / nogi domyka się co 3 sesje. Przy {{count}} sesjach w tygodniu część partii dostaje więcej sesji niż reszta - najlepiej 3 lub 6.",
+        pushPullLegs_many:
+          "Push / pull / nogi domyka się co 3 sesje. Przy {{count}} sesjach w tygodniu część partii dostaje więcej sesji niż reszta - najlepiej 3 lub 6.",
+        pushPullLegs_other:
+          "Push / pull / nogi domyka się co 3 sesje. Przy {{count}} sesjach w tygodniu część partii dostaje więcej sesji niż reszta - najlepiej 3 lub 6.",
+        upperLower_one:
+          "Góra / dół domyka się co 2 sesje. Przy {{count}} sesji w tygodniu dolnych partii w ogóle nie trenujesz - najlepiej 2, 4 lub 6.",
+        upperLower_few:
+          "Góra / dół domyka się co 2 sesje. Przy {{count}} sesjach w tygodniu górne partie dostają jedną sesję więcej - najlepiej 2, 4 lub 6.",
+        upperLower_many:
+          "Góra / dół domyka się co 2 sesje. Przy {{count}} sesjach w tygodniu górne partie dostają jedną sesję więcej - najlepiej 2, 4 lub 6.",
+        upperLower_other:
+          "Góra / dół domyka się co 2 sesje. Przy {{count}} sesjach w tygodniu górne partie dostają jedną sesję więcej - najlepiej 2, 4 lub 6.",
+      },
       label: "Ustawienia generatora",
       sessions: "Sesje w tygodniu",
       fewerSessions: "Mniej sesji",
@@ -570,6 +589,9 @@ export const pl: Messages = {
       },
     },
     account: {
+      privacy: "Prywatność i licencje",
+      privacyHint: "Co aplikacja o Tobie zapisuje i na czyjej pracy się opiera",
+      privacyOpen: "Przeczytaj",
       email: "E-mail",
       password: "Hasło",
       changePassword: "Zmień hasło",
@@ -732,6 +754,55 @@ export const pl: Messages = {
       station: "Stanowiska",
       cable: "Wyciągi",
       machine: "Maszyny",
+    },
+  },
+  privacy: {
+    link: "Prywatność i licencje",
+    title: "Prywatność i licencje",
+    updated: "Ostatnia zmiana: 5 grudnia 2026",
+    back: "Wróć",
+    who: {
+      title: "Kto i po co",
+      body: "Loxofit to aplikacja do planowania i zapisywania treningów siłowych, tworzona w ramach pracy dyplomowej. Zapisuje tylko to, czego potrzebuje do działania - bez reklam, bez analityki i bez przekazywania danych innym.",
+    },
+    data: {
+      title: "Jakie dane zapisujemy",
+      account: "Konto: adres e-mail i skrót hasła (Argon2) - samego hasła nikt nie zna.",
+      profile:
+        "Profil treningowy: doświadczenie, masa ciała (opcjonalnie), dni i czas treningów oraz dostępny sprzęt.",
+      training:
+        "Plany i treningi: ćwiczenia, serie, ciężary, powtórzenia, RIR, RPE i notatki, które wpiszesz.",
+      estimates:
+        "Szacunki siły (e1RM) wyliczone z Twoich serii - z nich biorą się sugestie ciężarów.",
+    },
+    purpose: {
+      title: "Do czego ich używamy",
+      body: "Tylko do działania aplikacji: generowania i analizy planów, podpowiadania ciężarów i pokazywania postępów. Dane nie są sprzedawane ani udostępniane innym. Jeśli posłużą do oceny aplikacji w pracy dyplomowej, to wyłącznie w postaci zbiorczej, z której nie da się nikogo rozpoznać.",
+    },
+    browser: {
+      title: "Co zostaje w przeglądarce",
+      cookie:
+        "Jedno ciasteczko sesji (HttpOnly), które utrzymuje Cię zalogowanym - bez niego aplikacja nie działa.",
+      language: "Wybrany język, zapisany w pamięci przeglądarki.",
+      nothingElse:
+        "Nic więcej: czcionki i ikony są serwowane z naszego serwera, a strona nie ładuje skryptów innych firm.",
+    },
+    retention: {
+      title: "Jak długo",
+      body: "Dopóki masz konto. Usunięcie konta w Profilu od razu kasuje wszystkie Twoje dane. Kopie zapasowe bazy są trzymane 14 dni, więc po tym czasie znikają także z nich.",
+    },
+    rights: {
+      title: "Twoje prawa",
+      body: "Wszystkie swoje dane widzisz i poprawiasz w aplikacji, a konto możesz w każdej chwili usunąć. Możesz też poprosić o kopię swoich danych albo złożyć skargę do Prezesa UODO.",
+      contact: "W sprawach danych pisz na:",
+    },
+    credits: {
+      title: "Licencje",
+      icon: "Ikona mięśnia w menu pochodzi z",
+      fonts:
+        "Czcionki Inter, Space Grotesk i JetBrains Mono są udostępnione na licencji SIL Open Font License 1.1.",
+      software:
+        "Loxofit jest zbudowany na otwartym oprogramowaniu, m.in. React, Material UI, FastAPI i PostgreSQL.",
     },
   },
   workout: {

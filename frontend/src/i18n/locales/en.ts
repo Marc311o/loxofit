@@ -61,6 +61,7 @@ export const en = {
       NO_EXERCISES_FOR_SESSION:
         "With your equipment there is no exercise for one of the sessions. Add equipment or change the split.",
       INCORRECT_PASSWORD: "Incorrect password.",
+      TOO_MANY_LOGIN_ATTEMPTS: "Too many failed logins. Try again in a few minutes.",
     },
   },
   nav: {
@@ -401,6 +402,16 @@ export const en = {
       pull: "Pull",
     },
     form: {
+      uneven: {
+        pushPullLegs_one:
+          "Push / pull / legs closes every 3 sessions. With {{count}} session a week some parts are never trained - 3 or 6 work best.",
+        pushPullLegs_other:
+          "Push / pull / legs closes every 3 sessions. With {{count}} sessions a week some parts get more sessions than others - 3 or 6 work best.",
+        upperLower_one:
+          "Upper / lower closes every 2 sessions. With {{count}} session a week the lower body is never trained - 2, 4 or 6 work best.",
+        upperLower_other:
+          "Upper / lower closes every 2 sessions. With {{count}} sessions a week the upper body gets a session more - 2, 4 or 6 work best.",
+      },
       label: "Generator settings",
       sessions: "Sessions per week",
       fewerSessions: "Fewer sessions",
@@ -548,6 +559,9 @@ export const en = {
       },
     },
     account: {
+      privacy: "Privacy and licences",
+      privacyHint: "What the app keeps about you, and whose work it builds on",
+      privacyOpen: "Read",
       email: "E-mail",
       password: "Password",
       changePassword: "Change password",
@@ -704,6 +718,56 @@ export const en = {
       station: "Stations",
       cable: "Cables",
       machine: "Machines",
+    },
+  },
+  privacy: {
+    link: "Privacy and licences",
+    title: "Privacy and licences",
+    updated: "Last changed: 5 December 2026",
+    back: "Back",
+    who: {
+      title: "Who and why",
+      body: "Loxofit is an app for planning and logging strength training, built as a diploma project. It keeps only what it needs to work - no ads, no analytics, and nothing passed on to others.",
+    },
+    data: {
+      title: "What we keep",
+      account:
+        "Account: your e-mail address and a hash of your password (Argon2) - the password itself is never known.",
+      profile:
+        "Training profile: experience, body weight (optional), training days and session length, and the equipment you have.",
+      training:
+        "Plans and workouts: exercises, sets, loads, reps, RIR, RPE and the notes you write.",
+      estimates:
+        "Strength estimates (e1RM) computed from your sets - the suggested loads come from them.",
+    },
+    purpose: {
+      title: "What it is used for",
+      body: "Only for the app to work: generating and analysing plans, suggesting loads and showing your progress. The data is not sold or shared. If it is used to evaluate the app in the diploma thesis, then only in aggregate, so that no one can be recognised.",
+    },
+    browser: {
+      title: "What stays in your browser",
+      cookie:
+        "One session cookie (HttpOnly) that keeps you logged in - the app cannot work without it.",
+      language: "The language you picked, saved in the browser's storage.",
+      nothingElse:
+        "Nothing else: fonts and icons are served from our own server, and the page loads no third-party scripts.",
+    },
+    retention: {
+      title: "How long",
+      body: "For as long as you have an account. Deleting the account in your Profile erases all your data at once. Database backups are kept for 14 days, so after that it is gone from them too.",
+    },
+    rights: {
+      title: "Your rights",
+      body: "You see and correct all your data in the app, and you can delete your account at any time. You may also ask for a copy of your data, or complain to the data protection authority (in Poland: UODO).",
+      contact: "About your data, write to:",
+    },
+    credits: {
+      title: "Licences",
+      icon: "The muscle icon in the menu comes from",
+      fonts:
+        "The Inter, Space Grotesk and JetBrains Mono fonts are licensed under the SIL Open Font License 1.1.",
+      software:
+        "Loxofit is built on open-source software, among others React, Material UI, FastAPI and PostgreSQL.",
     },
   },
   workout: {

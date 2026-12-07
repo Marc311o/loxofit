@@ -10,6 +10,10 @@ import { useLogin } from "@/features/auth/api";
 import { errorMessage } from "@/lib/api";
 import { toast } from "@/lib/toast";
 
+/** Shown under the password, where the user looks: wrong, or too many wrong in a row. */
+const wrongLogin = (code: string | null | undefined) =>
+  code === "INVALID_CREDENTIALS" || code === "TOO_MANY_LOGIN_ATTEMPTS";
+
 export function LoginPage() {
   const { t } = useTranslation("auth");
   const [email, setEmail] = useState("");
@@ -19,7 +23,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
 
-  const wrongCredentials = login.error?.code === "INVALID_CREDENTIALS";
+  const wrongCredentials = wrongLogin(login.error?.code);
 
   const edit = (setter: (value: string) => void) => (value: string) => {
     setter(value);
@@ -36,7 +40,7 @@ export function LoginPage() {
         onSuccess: () => navigate(from, { replace: true }),
         onError: (error) => {
           if (error.code === "ACCOUNT_INACTIVE") toast.warning(errorMessage(error));
-          else if (error.code !== "INVALID_CREDENTIALS") toast.error(errorMessage(error));
+          else if (!wrongLogin(error.code)) toast.error(errorMessage(error));
         },
       },
     );

@@ -14,7 +14,7 @@ All paths are under `/api/v1`. Every endpoint needs a JWT access token unless ma
 |---|---|---|---|
 | `POST` | `/auth/register` ¹ | Creates an account | 201, 409, 422 |
 | `POST` | `/auth/refresh` ¹ | Issues a new access token from the refresh cookie | 200, 401, 422 |
-| `POST` | `/auth/login` ¹ | Logs in; returns an access token and sets the refresh cookie | 200, 401, 403, 422 |
+| `POST` | `/auth/login` ¹ | Logs in; returns an access token and sets the refresh cookie | 200, 401, 403, 422, 429 |
 | `POST` | `/auth/logout` ¹ | Revokes the refresh token | 204, 422 |
 | `POST` | `/auth/password` | Changes the password; ends the other sessions | 200, 401, 403, 422 |
 | `GET` | `/auth/me` | The logged-in user | 200, 401 |
@@ -28,7 +28,7 @@ All paths are under `/api/v1`. Every endpoint needs a JWT access token unless ma
 | `GET` | `/equipment/presets` | Ready-made sets of equipment | 200, 401 |
 | `GET` | `/exercises` | Exercises - filters, search, pagination | 200, 401, 422 |
 | `GET` | `/exercises/group-counts` | Exercises per muscle group for the given filters | 200, 401, 422 |
-| `GET` | `/exercises/{exercise_id}` | Exercise details: muscle roles, equipment, substitutes | 200, 401, 422 |
+| `GET` | `/exercises/{exercise_id}` | Exercise details: muscle roles, equipment, substitutes | 200, 401, 404, 422 |
 
 ## Generator
 
