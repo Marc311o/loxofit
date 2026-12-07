@@ -19,11 +19,11 @@ export function isEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim());
 }
 
-/** Rules shown as a live checklist under the password fields. */
+/** `ok: null` - nothing to judge yet: two empty fields are not "the same password". */
 export function passwordRules(password: string, confirm: string) {
   return [
     { id: "minLength", ok: password.length >= MIN_PASSWORD_LENGTH },
-    { id: "match", ok: password.length > 0 && password === confirm },
+    { id: "match", ok: confirm.length === 0 ? null : password === confirm },
   ] as const;
 }
 

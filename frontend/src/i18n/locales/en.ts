@@ -325,8 +325,8 @@ export const en = {
     swap: {
       action: "Swap {{exercise}}",
       title: "Swap {{exercise}}",
-      hint: "The swap covers {{session}} in every week not done yet. The highlighted group is the one the current exercise trains.",
-      done: "Swapped in {{session}} for the rest of the plan",
+      hint: "The swap covers the session “{{session}}” in every week not done yet. The highlighted group is the one the current exercise trains.",
+      done: "Swapped in “{{session}}” for the rest of the plan",
     },
     picker: {
       title: "Add exercise to {{session}}",
@@ -723,7 +723,7 @@ export const en = {
   privacy: {
     link: "Privacy and licences",
     title: "Privacy and licences",
-    updated: "Last changed: 5 December 2026",
+    updated: "Last changed: 7 December 2026",
     back: "Back",
     who: {
       title: "Who and why",
@@ -868,8 +868,8 @@ export const en = {
       title: "Swap {{exercise}}",
       hint: "The highlighted group is the one the planned exercise trains.",
       inPlan: "Also in the plan",
-      inPlanHint: "In {{session}} of every week not done yet",
-      inPlanDone: "Swapped in {{session}} for the rest of the plan",
+      inPlanHint: "In “{{session}}” of every week not done yet",
+      inPlanDone: "Swapped in “{{session}}” for the rest of the plan",
     },
     finish: {
       title: "Finish workout",

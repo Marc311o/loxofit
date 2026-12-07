@@ -334,8 +334,8 @@ export const pl: Messages = {
     swap: {
       action: "Zamień {{exercise}}",
       title: "Zamień: {{exercise}}",
-      hint: "Zamiana obejmie {{session}} we wszystkich niewykonanych tygodniach. Wyróżniona grupa to ta, którą trenuje obecne ćwiczenie.",
-      done: "Zamienione w {{session}} do końca planu",
+      hint: "Zamiana obejmie sesję „{{session}}” we wszystkich niewykonanych tygodniach. Wyróżniona grupa to ta, którą trenuje obecne ćwiczenie.",
+      done: "Zamienione w sesji „{{session}}” do końca planu",
     },
     picker: {
       title: "Dodaj ćwiczenie do: {{session}}",
@@ -759,7 +759,7 @@ export const pl: Messages = {
   privacy: {
     link: "Prywatność i licencje",
     title: "Prywatność i licencje",
-    updated: "Ostatnia zmiana: 5 grudnia 2026",
+    updated: "Ostatnia zmiana: 7 grudnia 2026",
     back: "Wróć",
     who: {
       title: "Kto i po co",
@@ -908,8 +908,8 @@ export const pl: Messages = {
       title: "Zamień: {{exercise}}",
       hint: "Wyróżniona grupa to ta, którą trenuje zaplanowane ćwiczenie.",
       inPlan: "Także w planie",
-      inPlanHint: "W {{session}} we wszystkich niewykonanych tygodniach",
-      inPlanDone: "Zamienione w {{session}} do końca planu",
+      inPlanHint: "W sesji „{{session}}” we wszystkich niewykonanych tygodniach",
+      inPlanDone: "Zamienione w sesji „{{session}}” do końca planu",
     },
     finish: {
       title: "Zakończ trening",

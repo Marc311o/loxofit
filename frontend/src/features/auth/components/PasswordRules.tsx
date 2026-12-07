@@ -15,10 +15,11 @@ export function PasswordRules({ password, confirm, showErrors }: Props) {
   return (
     <Stack component="ul" spacing={0.75} sx={{ m: 0, p: 0, listStyle: "none" }} aria-live="polite">
       {passwordRules(password, confirm).map((rule) => {
-        const color = rule.ok ? "primary.main" : showErrors ? "error.main" : "text.secondary";
+        const failed = rule.ok === false && showErrors;
+        const color = rule.ok ? "primary.main" : failed ? "error.main" : "text.secondary";
         const Icon = rule.ok
           ? CheckCircleRounded
-          : showErrors
+          : failed
             ? CancelRounded
             : RadioButtonUncheckedRounded;
         return (

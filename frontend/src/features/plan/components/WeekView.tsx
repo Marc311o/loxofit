@@ -58,7 +58,10 @@ export function WeekView({
                   {session.name}
                 </Typography>
                 <Typography sx={{ fontFamily: FONT_MONO, fontSize: 11, color: "text.secondary" }}>
-                  {session.weekday ? weekdayName(session.weekday).toUpperCase() : "—"}
+                  {(session.weekday
+                    ? weekdayName(session.weekday)
+                    : t("session.noWeekdayShort")
+                  ).toUpperCase()}
                 </Typography>
               </Stack>
               {done ? (
