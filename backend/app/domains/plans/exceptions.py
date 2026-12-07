@@ -35,3 +35,13 @@ class UnsupportedConfigError(ConflictError):
 class PlanHasWorkoutsError(ConflictError):
     code = "PLAN_HAS_WORKOUTS"
     detail = "The weeks of a plan with workouts cannot be changed - create a new plan instead"
+
+
+class PlanExerciseNotFoundError(NotFoundError):
+    code = "PLAN_EXERCISE_NOT_FOUND"
+    detail = "The plan has no such exercise entry"
+
+
+class ExerciseInSessionError(ConflictError):
+    code = "EXERCISE_IN_SESSION"
+    detail = "The exercise is already in this session"

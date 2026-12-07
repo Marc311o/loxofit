@@ -23,6 +23,7 @@ from app.domains.plans.engine_adapter import build_config, build_session, build_
 from app.domains.plans.exceptions import NoActivePlanError
 from app.domains.plans.models import Plan, PlanSession, PlanWeek
 from app.domains.plans.repository import PlanRepository
+from app.domains.plans.service import PlanService
 from app.domains.users.models import User
 from app.domains.users.repository import UserRepository
 from app.domains.workouts.enums import SessionState, WorkoutStatus
@@ -242,7 +243,7 @@ class WorkoutService:
     async def replace_exercise(
         self, user: User, workout_id: uuid.UUID, logged_id: uuid.UUID, data: ExerciseReplace
     ) -> WorkoutDetail:
-        """Another exercise in this workout only - the plan stays as it is."""
+        """Another exercise in this workout - and with `in_plan`, in the rest of the plan."""
         workout = await self._get_open(user, workout_id)
         exercise = self._exercise(workout, logged_id)
         if exercise.exercise_id == data.exercise_id:
@@ -258,8 +259,21 @@ class WorkoutService:
             else None
         )
         session = await self._session(user, workout)
-        if prescribed is not None and session is not None:
-            config, specs = await self._engine_context(session, [data.exercise_id])
+        # before a swap in the plan, which reloads the plan's sessions without their week
+        engine = await self._engine_context(session, [data.exercise_id]) if session else None
+        if data.in_plan and prescribed is not None and session is not None:
+            # the slot's entry now - the plan may have been swapped since the workout started
+            current = next((e for e in session.exercises if e.slot == prescribed.slot), None)
+            if current is not None:
+                plans = PlanService(self.db, self.model_configs, self.catalog)
+                replaced = await plans.swap_in_plan(
+                    user, session.week.plan_id, current.id, data.exercise_id
+                )
+                # this workout's session is not done yet, so its entry was replaced too
+                prescribed = replaced.get(current.id, current)
+                exercise.prescribed_exercise_id = prescribed.id
+        if prescribed is not None and engine is not None:
+            config, specs = engine
             exercise.target_rep_min, exercise.target_rep_max = _target_reps(
                 prescribed.rep_min, prescribed.rep_max, specs[data.exercise_id], config
             )
