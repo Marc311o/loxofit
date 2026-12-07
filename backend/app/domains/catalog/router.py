@@ -57,7 +57,10 @@ async def count_exercises_by_group(
     return await catalog.count_exercises_by_group(filters)
 
 
-@router.get("/exercises/{exercise_id}")
+@router.get(
+    "/exercises/{exercise_id}",
+    responses={status.HTTP_404_NOT_FOUND: {"model": ErrorResponse}},
+)
 async def get_exercise(
     exercise_id: Annotated[int, Path(ge=1)], catalog: CatalogServiceDep
 ) -> ExerciseDetail:

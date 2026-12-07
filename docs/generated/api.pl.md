@@ -14,7 +14,7 @@ Wszystkie ścieżki mają prefiks `/api/v1`. Każdy endpoint poza oznaczonymi wy
 |---|---|---|---|
 | `POST` | `/auth/register` ¹ | Zakłada konto | 201, 409, 422 |
 | `POST` | `/auth/refresh` ¹ | Wydaje nowy token dostępowy na podstawie ciasteczka odświeżającego | 200, 401, 422 |
-| `POST` | `/auth/login` ¹ | Logowanie; zwraca token dostępowy i ustawia ciasteczko odświeżające | 200, 401, 403, 422 |
+| `POST` | `/auth/login` ¹ | Logowanie; zwraca token dostępowy i ustawia ciasteczko odświeżające | 200, 401, 403, 422, 429 |
 | `POST` | `/auth/logout` ¹ | Unieważnia token odświeżający | 204, 422 |
 | `POST` | `/auth/password` | Zmienia hasło; kończy pozostałe sesje | 200, 401, 403, 422 |
 | `GET` | `/auth/me` | Zalogowany użytkownik | 200, 401 |
@@ -28,7 +28,7 @@ Wszystkie ścieżki mają prefiks `/api/v1`. Każdy endpoint poza oznaczonymi wy
 | `GET` | `/equipment/presets` | Gotowe zestawy sprzętu | 200, 401 |
 | `GET` | `/exercises` | Ćwiczenia - filtry, wyszukiwanie, stronicowanie | 200, 401, 422 |
 | `GET` | `/exercises/group-counts` | Liczba ćwiczeń w grupach mięśniowych dla podanych filtrów | 200, 401, 422 |
-| `GET` | `/exercises/{exercise_id}` | Szczegóły ćwiczenia: role mięśni, sprzęt, zamienniki | 200, 401, 422 |
+| `GET` | `/exercises/{exercise_id}` | Szczegóły ćwiczenia: role mięśni, sprzęt, zamienniki | 200, 401, 404, 422 |
 
 ## Generator
 

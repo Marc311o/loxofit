@@ -32,6 +32,7 @@ import {
   setSessionCount,
   setTemplate,
   updateSession,
+  unevenSplit,
 } from "../request";
 import { MAX_WEEKS, MIN_WEEKS, type SplitTemplate } from "../types";
 import { SessionRequestDialog } from "./SessionRequestDialog";
@@ -156,6 +157,13 @@ export function GeneratorFormCard({
                 />
               ))}
             </Stack>
+            {unevenSplit(form) && (
+              <Alert severity="info">
+                {form.template === "push_pull_legs"
+                  ? t("form.uneven.pushPullLegs", { count: form.sessions.length })
+                  : t("form.uneven.upperLower", { count: form.sessions.length })}
+              </Alert>
+            )}
           </Stack>
 
           <TextField

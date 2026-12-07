@@ -24,9 +24,11 @@ import { GeneratorPage } from "@/features/generator/pages/GeneratorPage";
 import { RequireProfile } from "@/features/profile/components/RequireProfile";
 import { OnboardingPage } from "@/features/profile/pages/OnboardingPage";
 import { StartPage } from "@/features/home/pages/StartPage";
+import { PrivacyPage } from "@/pages/PrivacyPage.tsx";
 
 export const router = createBrowserRouter([
   // Public
+  { path: "/privacy", element: <PrivacyPage /> },
   {
     element: <AuthLayout />,
     children: [

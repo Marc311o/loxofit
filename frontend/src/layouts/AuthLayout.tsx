@@ -1,10 +1,11 @@
-import { Box } from "@mui/material";
-import { Outlet } from "react-router";
-
+import { Box, Link } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import { Link as RouterLink, Outlet } from "react-router";
 import { BrandPanel } from "@/components/BrandPanel";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export function AuthLayout() {
+  const { t } = useTranslation("privacy");
   return (
     <Box
       sx={{
@@ -32,6 +33,16 @@ export function AuthLayout() {
         </Box>
         <Box sx={{ width: "100%", maxWidth: 400 }}>
           <Outlet />
+          <Box sx={{ textAlign: "center", mt: 4 }}>
+            <Link
+              component={RouterLink}
+              to="/privacy"
+              variant="body2"
+              sx={{ color: "text.secondary" }}
+            >
+              {t("link")}
+            </Link>
+          </Box>
         </Box>
       </Box>
     </Box>

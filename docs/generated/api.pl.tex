@@ -18,7 +18,7 @@ Metoda & Ścieżka & Opis & Odpowiedzi \\
 \multicolumn{4}{@{}l}{\textbf{Uwierzytelnianie}} \\
 \texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}register}$^{*}$ & Zakłada konto & 201, 409 \\
 \texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}refresh}$^{*}$ & Wydaje nowy token dostępowy na podstawie ciasteczka odświeżającego & 200, 401 \\
-\texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}login}$^{*}$ & Logowanie; zwraca token dostępowy i ustawia ciasteczko odświeżające & 200, 401, 403 \\
+\texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}login}$^{*}$ & Logowanie; zwraca token dostępowy i ustawia ciasteczko odświeżające & 200, 401, 403, 429 \\
 \texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}logout}$^{*}$ & Unieważnia token odświeżający & 204 \\
 \texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}password} & Zmienia hasło; kończy pozostałe sesje & 200, 401, 403 \\
 \texttt{GET} & \texttt{/\allowbreak{}auth/\allowbreak{}me} & Zalogowany użytkownik & 200, 401 \\
@@ -29,7 +29,7 @@ Metoda & Ścieżka & Opis & Odpowiedzi \\
 \texttt{GET} & \texttt{/\allowbreak{}equipment/\allowbreak{}presets} & Gotowe zestawy sprzętu & 200, 401 \\
 \texttt{GET} & \texttt{/\allowbreak{}exercises} & Ćwiczenia - filtry, wyszukiwanie, stronicowanie & 200, 401 \\
 \texttt{GET} & \texttt{/\allowbreak{}exercises/\allowbreak{}group-counts} & Liczba ćwiczeń w grupach mięśniowych dla podanych filtrów & 200, 401 \\
-\texttt{GET} & \texttt{/\allowbreak{}exercises/\allowbreak{}\{exercise\_id\}} & Szczegóły ćwiczenia: role mięśni, sprzęt, zamienniki & 200, 401 \\
+\texttt{GET} & \texttt{/\allowbreak{}exercises/\allowbreak{}\{exercise\_id\}} & Szczegóły ćwiczenia: role mięśni, sprzęt, zamienniki & 200, 401, 404 \\
 \addlinespace
 \multicolumn{4}{@{}l}{\textbf{Generator}} \\
 \texttt{POST} & \texttt{/\allowbreak{}generator/\allowbreak{}runs} & Uruchamia generowanie planu w tle & 202, 401, 404, 409 \\

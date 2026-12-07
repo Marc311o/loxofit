@@ -39,6 +39,15 @@ const TEMPLATE_CYCLE: Record<Exclude<SplitTemplate, "custom">, Focus[]> = {
   push_pull_legs: ["push", "pull", "lower"],
 };
 
+/**
+ * Sessions that don't close the template's cycle within the week (4 for push/pull/legs,
+ * 3 for upper/lower): one part of the body gets a session more than the others.
+ */
+export function unevenSplit(form: GeneratorForm): boolean {
+  if (form.template === "custom") return false;
+  return form.sessions.length % TEMPLATE_CYCLE[form.template].length !== 0;
+}
+
 const newKey = () => crypto.randomUUID();
 
 /** Focus of every session: the template's cycle repeated, e.g. U, L, U, L. */

@@ -10,26 +10,30 @@ const DURATION_MS = {
   error: 6000,
 } as const;
 
+/** Shows the toasts one at a time, in order. */
 export function ToastHost() {
   const [queue, setQueue] = useState<Toast[]>([]);
-  const [open, setOpen] = useState(false);
+  // The toast being closed - open is derived from it, so a new toast opens by itself
+  // as soon as it reaches the front of the queue, with no effect to switch it on.
+  const [closedId, setClosedId] = useState<number | null>(null);
   const current = queue[0];
+  const open = current !== undefined && current.id !== closedId;
 
   useEffect(() => onToast((item) => setQueue((q) => [...q, item])), []);
 
-  useEffect(() => {
-    if (current) setOpen(true);
-  }, [current]);
+  const close = () => {
+    if (current) setClosedId(current.id);
+  };
 
   function handleClose(_: unknown, reason?: string) {
     if (reason === "clickaway") return;
-    setOpen(false);
+    close();
   }
 
   return (
     <Snackbar
       key={current?.id}
-      open={open && Boolean(current)}
+      open={open}
       autoHideDuration={current ? DURATION_MS[current.severity] : null}
       onClose={handleClose}
       anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
@@ -45,7 +49,7 @@ export function ToastHost() {
         <Alert
           severity={current.severity}
           variant="filled"
-          onClose={() => setOpen(false)}
+          onClose={close}
           sx={{ width: "100%", alignItems: "center" }}
         >
           {current.message}
