@@ -37,6 +37,9 @@ jobs:
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-        run: ssh -i ~/.ssh/deploy -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST"
+        run: |
+          set -o pipefail
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" | tee deploy.log
+          grep -q "==> Deployed" deploy.log || { echo "deploy.sh did not run on the server"; exit 1; }
       - name: The app answers
         run: curl --fail --silent --show-error --retry 5 --retry-delay 3 "https://${{ vars.DOMAIN }}/api/v1/health"
