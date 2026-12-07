@@ -1,12 +1,14 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, Response, status
+from fastapi import APIRouter, Cookie, Depends, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.core.config import settings
 from app.core.errors import ErrorResponse
 from app.domains.auth.cookies import clear_refresh_cookie, set_refresh_cookie
 from app.domains.auth.dependencies import AuthServiceDep, CurrentUser
+from app.domains.auth.exceptions import InvalidCredentialsError
+from app.domains.auth.rate_limit import login_limiter
 from app.domains.auth.schemas import PasswordChange, RegisterRequest, TokenResponse
 from app.domains.auth.service import IssuedTokens
 from app.domains.users.schemas import UserRead
@@ -42,14 +44,30 @@ async def refresh(
 
 @router.post(
     "/login",
-    responses={**_401, status.HTTP_403_FORBIDDEN: {"model": ErrorResponse}},
+    responses={
+        **_401,
+        status.HTTP_403_FORBIDDEN: {"model": ErrorResponse},
+        status.HTTP_429_TOO_MANY_REQUESTS: {"model": ErrorResponse},
+    },
 )
 async def login(
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
+    request: Request,
     response: Response,
     auth: AuthServiceDep,
 ) -> TokenResponse:
-    tokens = await auth.login(form.username, form.password)
+    """Logs in. After 5 failed logins for an e-mail, or 20 from an address, within
+    15 minutes, further attempts are refused (429, with Retry-After) until the window clears."""
+    email = form.username.strip().lower()
+    # behind Caddy, uvicorn's --proxy-headers puts the real client here
+    address = request.client.host if request.client else "unknown"
+    login_limiter.check(email, address)
+    try:
+        tokens = await auth.login(form.username, form.password)
+    except InvalidCredentialsError:
+        login_limiter.failed(email, address)
+        raise
+    login_limiter.succeeded(email)
     return _token_response(response, tokens)
 
 

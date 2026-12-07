@@ -108,12 +108,19 @@ erDiagram
   plan_weeks
   plan_sessions
   prescribed_exercises
+  workout_logs
+  load_adjustments
+  logged_exercises
+  logged_sets
   equipment ||--o{ exercise_equipment : ""
   equipment ||--o{ user_equipment : ""
   exercises ||--o{ exercise_equipment : ""
   exercises ||--o{ exercise_muscle_roles : ""
   exercises ||--o{ exercise_substitutes : ""
+  exercises ||--o{ load_adjustments : ""
+  exercises ||--o{ logged_exercises : ""
   exercises ||--o{ prescribed_exercises : ""
+  logged_exercises ||--o{ logged_sets : ""
   model_configs ||--o{ config_muscle_landmarks : ""
   model_configs ||--o{ config_role_weights : ""
   model_configs ||--o{ generation_runs : ""
@@ -121,16 +128,22 @@ erDiagram
   muscles ||--o{ config_muscle_landmarks : ""
   muscles ||--o{ exercise_muscle_roles : ""
   muscles ||--o{ plan_muscle_targets : ""
+  plan_sessions |o--o{ workout_logs : ""
   plan_sessions ||--o{ prescribed_exercises : ""
   plan_weeks ||--o{ plan_sessions : ""
   plans |o--o{ generation_runs : ""
   plans ||--o{ plan_muscle_targets : ""
   plans ||--o{ plan_weeks : ""
+  prescribed_exercises |o--o{ logged_exercises : ""
   users ||--o{ generation_runs : ""
+  users ||--o{ load_adjustments : ""
   users ||--o{ plans : ""
   users ||--o{ refresh_tokens : ""
   users ||--o{ user_equipment : ""
+  users ||--o{ workout_logs : ""
   users ||--o| user_profiles : ""
+  workout_logs |o--o{ load_adjustments : ""
+  workout_logs ||--o{ logged_exercises : ""
 ```
 
 ## Database - users and authentication
@@ -211,6 +224,7 @@ erDiagram
     smallint fatigue_cost
     smallint complexity
     varchar default_tempo
+    numeric bodyweight_factor
     text instructions_pl
     text instructions_en
     varchar image_url
@@ -398,4 +412,72 @@ erDiagram
   model_configs ||--o{ generation_runs : "config_id"
   plans |o--o{ generation_runs : "plan_id"
   users ||--o{ generation_runs : "user_id"
+```
+
+## Database - workouts and load adaptation
+
+```mermaid
+---
+config:
+  layout: elk
+---
+erDiagram
+  direction TB
+  workout_logs {
+    uuid id PK
+    uuid user_id FK
+    uuid plan_session_id FK
+    varchar session_name
+    workout_status status
+    numeric body_weight_kg
+    timestamptz started_at
+    timestamptz finished_at
+    smallint session_rpe
+    varchar notes
+  }
+  load_adjustments {
+    bigint id PK
+    uuid user_id FK
+    integer exercise_id FK
+    uuid workout_id FK
+    numeric measured_e1rm_kg
+    numeric previous_e1rm_kg
+    numeric e1rm_kg
+    adjustment_reason reason
+    timestamptz created_at
+  }
+  logged_exercises {
+    uuid id PK
+    uuid workout_id FK
+    uuid prescribed_exercise_id FK
+    integer exercise_id FK
+    smallint position
+    smallint target_sets
+    smallint target_rep_min
+    smallint target_rep_max
+    smallint target_rir
+    numeric suggested_weight_kg
+  }
+  logged_sets {
+    uuid id PK
+    uuid logged_exercise_id FK
+    smallint set_number
+    numeric weight_kg
+    smallint reps
+    smallint rir
+    timestamptz completed_at
+  }
+  exercises
+  plan_sessions
+  prescribed_exercises
+  users
+  exercises ||--o{ load_adjustments : "exercise_id"
+  exercises ||--o{ logged_exercises : "exercise_id"
+  logged_exercises ||--o{ logged_sets : "logged_exercise_id"
+  plan_sessions |o--o{ workout_logs : "plan_session_id"
+  prescribed_exercises |o--o{ logged_exercises : "prescribed_exercise_id"
+  users ||--o{ load_adjustments : "user_id"
+  users ||--o{ workout_logs : "user_id"
+  workout_logs |o--o{ load_adjustments : "workout_id"
+  workout_logs ||--o{ logged_exercises : "workout_id"
 ```

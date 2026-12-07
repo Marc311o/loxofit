@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { useLanguage } from "@/i18n";
 import { Link as RouterLink } from "react-router";
 
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -69,6 +70,15 @@ export function ProfilePage() {
             />
             <Row label={t("account.language")} action={<LanguageSwitcher />} />
             <Row
+              label={t("account.privacy")}
+              hint={t("account.privacyHint")}
+              action={
+                <Button variant="outlined" component={RouterLink} to="/privacy">
+                  {t("account.privacyOpen")}
+                </Button>
+              }
+            />
+            <Row
               label={t("account.deleteLabel")}
               hint={t("account.deleteHint")}
               action={
@@ -90,10 +100,11 @@ export function ProfilePage() {
 /** Mounted per saved version (`key`), so after saving the form starts from the new values. */
 function TrainingProfileCard({ profile }: { profile: Profile }) {
   const { t } = useTranslation("profile");
+  const language = useLanguage();
   const save = useSaveProfile();
-  const [form, setForm] = useState<ProfileForm>(() => fromProfile(profile));
+  const [form, setForm] = useState<ProfileForm>(() => fromProfile(profile, language));
   const update = (change: Partial<ProfileForm>) => setForm((f) => ({ ...f, ...change }));
-  const dirty = JSON.stringify(form) !== JSON.stringify(fromProfile(profile));
+  const dirty = JSON.stringify(form) !== JSON.stringify(fromProfile(profile, language));
   const invalidWeight = weightError(form);
 
   return (
@@ -127,7 +138,10 @@ function TrainingProfileCard({ profile }: { profile: Profile }) {
         />
         <TrainingFields form={form} onChange={update} />
         <Stack direction="row" spacing={1.5} sx={{ justifyContent: "flex-end" }}>
-          <Button disabled={!dirty || save.isPending} onClick={() => setForm(fromProfile(profile))}>
+          <Button
+            disabled={!dirty || save.isPending}
+            onClick={() => setForm(fromProfile(profile, language))}
+          >
             {t("actions.cancel")}
           </Button>
           <Button type="submit" variant="contained" disabled={!dirty} loading={save.isPending}>

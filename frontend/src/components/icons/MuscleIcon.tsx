@@ -1,9 +1,9 @@
 import { SvgIcon, type SvgIconProps } from "@mui/material";
 
 /**
- * TODO add attribution later
  * Flexed arm - stands for the "Muscles" section (no fitting Material icon exists).
- * Source: Icons8 "Muscle" (https://icons8.com) - free licence requires attribution.
+ * Source: Icons8 "Muscle" (https://icons8.com) - free licence requires attribution,
+ * given on the privacy page (/privacy, "Licences").
  */
 export function MuscleIcon(props: SvgIconProps) {
   return (

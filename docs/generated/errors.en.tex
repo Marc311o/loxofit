@@ -21,6 +21,7 @@ Code & HTTP & Meaning \\
 \texttt{INVALID\_CREDENTIALS} & 401 & Invalid email or password \\
 \texttt{INVALID\_REFRESH\_TOKEN} & 401 & Session expired, proceed to log in again \\
 \texttt{ACCOUNT\_INACTIVE} & 403 & The account is inactive \\
+\texttt{TOO\_MANY\_LOGIN\_ATTEMPTS} & 429 & Too many failed logins - try again later \\
 \texttt{INCORRECT\_PASSWORD} & 403 & Incorrect password \\
 \texttt{PROFILE\_NOT\_FOUND} & 404 & User profile not set up yet \\
 \texttt{EMAIL\_TAKEN} & 409 & Account with this email address already exists \\
@@ -29,8 +30,11 @@ Code & HTTP & Meaning \\
 \texttt{MODEL\_CONFIG\_NOT\_FOUND} & 404 & Model config not found \\
 \texttt{DEFAULT\_CONFIG\_MISSING} & 500 & Default model configuration is not available \\
 \texttt{NO\_ACTIVE\_PLAN} & 404 & No active plan \\
+\texttt{PLAN\_EXERCISE\_NOT\_FOUND} & 404 & The plan has no such exercise entry \\
 \texttt{PLAN\_NOT\_FOUND} & 404 & Plan not found \\
+\texttt{EXERCISE\_IN\_SESSION} & 409 & The exercise is already in this session \\
 \texttt{PLAN\_ARCHIVED} & 409 & Archived plan cannot be modified \\
+\texttt{PLAN\_HAS\_WORKOUTS} & 409 & The weeks of a plan with workouts cannot be changed - create a new plan instead \\
 \texttt{PLAN\_INCOMPLETE} & 409 & All weeks of the plan must be generated before activation \\
 \texttt{UNSUPPORTED\_CONFIG} & 409 & The plan's model config is not supported by the analysis \\
 \texttt{INVALID\_PLAN} & 422 & Invalid plan \\
@@ -40,4 +44,16 @@ Code & HTTP & Meaning \\
 \texttt{GENERATION\_NOT\_DONE} & 409 & The generation has not finished successfully \\
 \texttt{INVALID\_GENERATION} & 422 & Invalid generation request \\
 \texttt{NO\_EXERCISES\_FOR\_SESSION} & 422 & No exercise with the user's equipment fits one of the sessions \\
+\texttt{LOGGED\_EXERCISE\_NOT\_FOUND} & 404 & No such exercise in the workout \\
+\texttt{NO\_WORKOUT\_IN\_PROGRESS} & 404 & No workout in progress \\
+\texttt{SESSION\_NOT\_FOUND} & 404 & No such session in the active plan \\
+\texttt{SET\_NOT\_FOUND} & 404 & No such set \\
+\texttt{WORKOUT\_NOT\_FOUND} & 404 & Workout not found \\
+\texttt{EXERCISE\_HAS\_SETS} & 409 & An exercise with logged sets cannot be replaced \\
+\texttt{PLAN\_COMPLETED} & 409 & Every session of the plan has been done or skipped \\
+\texttt{SESSION\_ALREADY\_DONE} & 409 & This session has already been done or skipped \\
+\texttt{WORKOUT\_EMPTY} & 409 & A workout without sets cannot be finished - abandon it instead \\
+\texttt{WORKOUT\_IN\_PROGRESS} & 409 & Another workout is in progress - finish or abandon it first \\
+\texttt{WORKOUT\_NOT\_IN\_PROGRESS} & 409 & The workout is over and cannot be changed \\
+\texttt{UNKNOWN\_TIME\_ZONE} & 422 & Unknown time zone \\
 \end{longtable}

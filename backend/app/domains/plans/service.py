@@ -6,6 +6,7 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import SessionDep
+from app.domains.catalog.exceptions import ExerciseNotFoundError
 from app.domains.catalog.service import CatalogService, CatalogServiceDep
 from app.domains.model_config.service import ModelConfigService, ModelConfigServiceDep
 from app.domains.plans.engine_adapter import (
@@ -18,9 +19,12 @@ from app.domains.plans.engine_adapter import (
 )
 from app.domains.plans.enums import AnalysisSource, PlanStatus
 from app.domains.plans.exceptions import (
+    ExerciseInSessionError,
     InvalidPlanError,
     NoActivePlanError,
     PlanArchivedError,
+    PlanExerciseNotFoundError,
+    PlanHasWorkoutsError,
     PlanIncompleteError,
     PlanNotFoundError,
 )
@@ -39,17 +43,21 @@ from app.domains.plans.schemas import (
     PlanAnalysis,
     PlanCreate,
     PlanDetail,
+    PlanExerciseReplace,
     PlanSummary,
     PlanUpdate,
     PrescribedExerciseWrite,
 )
 from app.domains.users.models import User
+from app.domains.workouts.enums import WorkoutStatus
 from app.engine.evaluate import evaluate
 from app.engine.progression import build_mesocycle
 from app.engine.types import EngineConfig, ExerciseSpec, Mesocycle, MuscleTargets
 from app.engine.types import Session as EngineSession
 
 T = TypeVar("T")
+# Sessions a swap leaves alone: they were trained (or skipped) with what they had.
+_DONE = frozenset({WorkoutStatus.FINISHED, WorkoutStatus.SKIPPED})
 
 
 def _take(items: dict[uuid.UUID, T], key: uuid.UUID, kind: str) -> T:
@@ -95,7 +103,14 @@ class PlanService:
         return [PlanSummary.model_validate(p) for p in await self.repo.list_for_user(user.id)]
 
     async def get_plan(self, user: User, plan_id: uuid.UUID) -> PlanDetail:
-        return PlanDetail.model_validate(await self._get_owned(user, plan_id, detail=True))
+        plan = await self._get_owned(user, plan_id, detail=True)
+        statuses = await self.repo.session_statuses(plan.id)
+        return PlanDetail.model_validate(plan).model_copy(
+            update={
+                "has_workouts": bool(statuses),
+                "done_session_ids": sorted({s for s, status in statuses if status in _DONE}),
+            }
+        )
 
     async def get_active(self, user: User) -> PlanDetail:
         plan_id = await self.repo.get_active_id(user.id)
@@ -186,6 +201,7 @@ class PlanService:
         if data.name is not None:
             plan.name = data.name
         if data.num_weeks is not None and data.num_weeks != plan.num_weeks:
+            await self._ensure_no_workouts(plan)
             plan.num_weeks = data.num_weeks
             self._drop_generated_weeks(plan)
         await self._save(plan)
@@ -210,6 +226,7 @@ class PlanService:
         self, user: User, plan_id: uuid.UUID, data: BaseWeekWrite
     ) -> PlanDetail:
         plan = await self._get_editable(user, plan_id)
+        await self._ensure_no_workouts(plan)
         await self._ensure_exercises_exist(data)
 
         week = plan.weeks[0]
@@ -251,6 +268,7 @@ class PlanService:
 
     async def generate_progression(self, user: User, plan_id: uuid.UUID) -> PlanDetail:
         plan = await self._get_editable(user, plan_id)
+        await self._ensure_no_workouts(plan)
         base = plan.weeks[0]
         if not any(s.exercises for s in base.sessions):
             raise InvalidPlanError("The base week has no exercises")
@@ -278,6 +296,61 @@ class PlanService:
         await self._save(plan)
         return await self.get_plan(user, plan.id)
 
+    async def replace_exercise(
+        self, user: User, plan_id: uuid.UUID, entry_id: uuid.UUID, data: PlanExerciseReplace
+    ) -> PlanDetail:
+        """Swaps an exercise for the rest of the plan - also once it has workouts."""
+        await self.swap_in_plan(user, plan_id, entry_id, data.exercise_id)
+        await self.db.commit()
+        return await self.get_plan(user, plan_id)
+
+    async def swap_in_plan(
+        self, user: User, plan_id: uuid.UUID, entry_id: uuid.UUID, exercise_id: int
+    ) -> dict[uuid.UUID, PrescribedExercise]:
+        """Puts `exercise_id` in the entry's place - the same session and slot - in every
+        week, except the sessions already finished or skipped: they stay as trained.
+
+        The sets stay; the rep range goes back to the engine's, which fits the new
+        exercise. Old entries are soft-deleted, as workouts may still point at them.
+        Returns the new entries by the ids of the ones they replace; nothing is committed.
+        """
+        plan = await self._get_editable(user, plan_id)
+        located = next(
+            (
+                (session.position, entry.slot)
+                for week in plan.weeks
+                for session in week.sessions
+                for entry in session.exercises
+                if entry.id == entry_id
+            ),
+            None,
+        )
+        if located is None:
+            raise PlanExerciseNotFoundError()
+        if not await self.catalog.get_existing_exercise_ids({exercise_id}):
+            raise ExerciseNotFoundError()
+        position, slot = located
+        done = {s for s, status in await self.repo.session_statuses(plan.id) if status in _DONE}
+
+        now = datetime.now(UTC)
+        replaced: dict[uuid.UUID, PrescribedExercise] = {}
+        for week in plan.weeks:
+            for session in week.sessions:
+                if session.position != position or session.id in done:
+                    continue
+                entry = next((e for e in session.exercises if e.slot == slot), None)
+                if entry is None or entry.exercise_id == exercise_id:
+                    continue
+                if any(e.exercise_id == exercise_id for e in session.exercises):
+                    raise ExerciseInSessionError()
+                entry.deleted_at = now
+                new = PrescribedExercise(exercise_id=exercise_id, slot=slot, sets=entry.sets)
+                session.exercises.append(new)
+                replaced[entry.id] = new
+        plan.updated_at = now
+        await self.db.flush()
+        return replaced
+
     # -- helpers ------------------------------------------------------------
 
     async def _get_owned(self, user: User, plan_id: uuid.UUID, *, detail: bool = False) -> Plan:
@@ -291,6 +364,11 @@ class PlanService:
         if plan.status == PlanStatus.ARCHIVED:
             raise PlanArchivedError()
         return plan
+
+    async def _ensure_no_workouts(self, plan: Plan) -> None:
+        """Changing the weeks rebuilds them, which would cut the workouts off their sessions."""
+        if await self.repo.has_workouts(plan.id):
+            raise PlanHasWorkoutsError()
 
     async def _save(self, plan: Plan) -> None:
         plan.updated_at = datetime.now(UTC)
@@ -325,7 +403,7 @@ class PlanService:
 
     @staticmethod
     def _drop_generated_weeks(plan: Plan) -> None:
-        """Weeks 2..n are derived from week 1 and must be regenerated after it changes."""
+        """Weeks 2...n are derived from week 1 and must be regenerated after it changes."""
         plan.weeks[:] = [w for w in plan.weeks if w.week_number == 1]
 
     @staticmethod

@@ -19,14 +19,17 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
+import app.domains.adaptation.models
 import app.domains.auth.models
 import app.domains.catalog.models
 import app.domains.generator.models
 import app.domains.model_config.models
 import app.domains.plans.models
 import app.domains.users.models
+import app.domains.workouts.models
 from app.core.config import settings
 from app.core.database import Base, get_db
+from app.domains.auth.rate_limit import login_limiter
 from app.domains.users.models import User
 from app.domains.users.service import UserService
 from app.main import app
@@ -104,6 +107,7 @@ async def client(db: AsyncSession) -> AsyncIterator[AsyncClient]:
         yield db
 
     app.dependency_overrides[get_db] = _override_get_db
+    login_limiter.clear()  # the limiter lives in memory, across tests
     try:
         async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as c:
             yield c

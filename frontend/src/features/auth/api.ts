@@ -52,6 +52,7 @@ export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation<TokenResponse, ApiError, LoginRequest>({
     mutationFn: login,
+    meta: { silent: true }, // the login page shows the error
     onSuccess: (tokens) => {
       session.setAccessToken(tokens.access_token);
       return queryClient.resetQueries({ queryKey: currentUserKey });

@@ -10,6 +10,7 @@ from app.domains.plans.schemas import (
     PlanAnalysis,
     PlanCreate,
     PlanDetail,
+    PlanExerciseReplace,
     PlanSummary,
     PlanUpdate,
 )
@@ -76,6 +77,21 @@ async def set_muscle_targets(
     plan_id: uuid.UUID, data: MuscleTargetsWrite, user: CurrentUser, plans: PlanServiceDep
 ) -> PlanDetail:
     return await plans.set_muscle_targets(user, plan_id, data)
+
+
+@router.put("/{plan_id}/exercises/{entry_id}/exercise", responses=_CONFLICT)
+async def replace_plan_exercise(
+    plan_id: uuid.UUID,
+    entry_id: uuid.UUID,
+    data: PlanExerciseReplace,
+    user: CurrentUser,
+    plans: PlanServiceDep,
+) -> PlanDetail:
+    """Swaps an exercise in its session and slot in every week, except the sessions done.
+
+    Works on a plan with workouts too, whose weeks can no longer be rebuilt.
+    """
+    return await plans.replace_exercise(user, plan_id, entry_id, data)
 
 
 @router.post("/{plan_id}/progression", responses=_CONFLICT)

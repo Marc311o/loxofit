@@ -1,4 +1,5 @@
 from collections.abc import Collection, Sequence
+from decimal import Decimal
 
 from sqlalchemy import ColumnElement, Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -115,6 +116,12 @@ class CatalogRepository:
     async def existing_exercise_ids(self, ids: Collection[int]) -> set[int]:
         stmt = select(Exercise.id).where(Exercise.id.in_(ids))
         return set((await self.db.execute(stmt)).scalars())
+
+    async def bodyweight_factors(self, ids: Collection[int]) -> dict[int, Decimal]:
+        stmt = select(Exercise.id, Exercise.bodyweight_factor).where(
+            Exercise.id.in_(ids), Exercise.bodyweight_factor.is_not(None)
+        )
+        return {exercise_id: factor for exercise_id, factor in await self.db.execute(stmt)}
 
     async def volume_target_muscle_ids(self, ids: Collection[int]) -> set[int]:
         stmt = select(Muscle.id).where(Muscle.id.in_(ids), Muscle.is_volume_target)

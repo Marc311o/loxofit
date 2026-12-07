@@ -37,6 +37,20 @@ export const pl: Messages = {
       PLAN_NOT_FOUND: "Ten plan nie istnieje.",
       NO_ACTIVE_PLAN: "Nie masz aktywnego planu.",
       PLAN_ARCHIVED: "Zarchiwizowanego planu nie można zmieniać.",
+      PLAN_HAS_WORKOUTS: "Planu z treningami nie można przebudować - utwórz nowy plan.",
+      PLAN_EXERCISE_NOT_FOUND: "Plan nie ma takiego ćwiczenia.",
+      EXERCISE_IN_SESSION: "To ćwiczenie jest już w tej sesji.",
+      WORKOUT_NOT_FOUND: "Ten trening nie istnieje.",
+      NO_WORKOUT_IN_PROGRESS: "Żaden trening nie jest w toku.",
+      SESSION_NOT_FOUND: "Aktywny plan nie ma takiej sesji.",
+      LOGGED_EXERCISE_NOT_FOUND: "Trening nie ma takiego ćwiczenia.",
+      SET_NOT_FOUND: "Ta seria nie istnieje.",
+      WORKOUT_IN_PROGRESS: "Inny trening jest w toku - najpierw go zakończ lub porzuć.",
+      WORKOUT_NOT_IN_PROGRESS: "Ten trening się zakończył i nie można go zmieniać.",
+      SESSION_ALREADY_DONE: "Ta sesja jest już zrobiona lub pominięta.",
+      EXERCISE_HAS_SETS: "Ćwiczenia z zapisanymi seriami nie można zamienić.",
+      WORKOUT_EMPTY: "Zapisz choć jedną serię albo porzuć trening.",
+      PLAN_COMPLETED: "Wszystkie sesje planu są zrobione lub pominięte.",
       PLAN_INCOMPLETE: "Wylicz wszystkie tygodnie przed aktywacją planu.",
       INVALID_PLAN: "Plan zawiera nieprawidłowe dane.",
       UNSUPPORTED_CONFIG: "Ten plan używa nieobsługiwanej konfiguracji.",
@@ -48,6 +62,7 @@ export const pl: Messages = {
       NO_EXERCISES_FOR_SESSION:
         "Z Twoim sprzętem nie ma ćwiczeń dla jednej z sesji. Dodaj sprzęt albo zmień podział.",
       INCORRECT_PASSWORD: "Nieprawidłowe hasło.",
+      TOO_MANY_LOGIN_ATTEMPTS: "Za dużo nieudanych logowań. Spróbuj ponownie za kilka minut.",
     },
   },
   nav: {
@@ -184,6 +199,7 @@ export const pl: Messages = {
     },
     week: {
       short: "T{{number}}",
+      done: "Zrobiona",
       deloadShort: "Deload",
       sets_one: "{{count}} seria",
       sets_few: "{{count}} serie",
@@ -198,6 +214,8 @@ export const pl: Messages = {
     weeks: {
       intro:
         "Tygodnie wyliczone z tygodnia bazowego: objętość rośnie z tygodnia na tydzień, a RIR spada. Żeby je zmienić, edytuj tydzień bazowy i wylicz je ponownie.",
+      introLocked:
+        "Tygodnie wyliczone z tygodnia bazowego. Plan ma już treningi, więc tygodni nie da się przebudować - ale każde ćwiczenie w niewykonanej sesji możesz zamienić.",
       pick: "Tydzień",
       title: "Tydzień {{number}}",
       rir: "RIR {{rir}}",
@@ -259,6 +277,8 @@ export const pl: Messages = {
     editor: {
       intro:
         "Ułóż jeden tydzień treningowy. Loxofit wyliczy z niego tygodnie 2-{{last}}, zwiększając objętość i obniżając RIR.",
+      locked:
+        "Z tego planu były już treningi, więc jego tygodni nie da się przebudować. Ćwiczenie możesz zamienić - zmiana obejmie wszystkie niewykonane sesje, a wykonane zostaną takie, jak były trenowane.",
       loadError: "Nie udało się wczytać planu.",
       archived: "Ten plan jest zarchiwizowany i nie można go już edytować.",
       activeWarning:
@@ -310,6 +330,12 @@ export const pl: Messages = {
     order: {
       fix: "Uporządkuj",
       hint: "{{isolation}} zmęczy mięśnie potrzebne w ćwiczeniu {{compound}}. Ćwiczenia wielostawowe zwykle wykonuje się najpierw.",
+    },
+    swap: {
+      action: "Zamień {{exercise}}",
+      title: "Zamień: {{exercise}}",
+      hint: "Zamiana obejmie sesję „{{session}}” we wszystkich niewykonanych tygodniach. Wyróżniona grupa to ta, którą trenuje obecne ćwiczenie.",
+      done: "Zamienione w sesji „{{session}}” do końca planu",
     },
     picker: {
       title: "Dodaj ćwiczenie do: {{session}}",
@@ -388,6 +414,24 @@ export const pl: Messages = {
       pull: "Pull",
     },
     form: {
+      uneven: {
+        pushPullLegs_one:
+          "Push / pull / nogi domyka się co 3 sesje. Przy {{count}} sesji w tygodniu część partii w ogóle nie trenujesz - najlepiej 3 lub 6.",
+        pushPullLegs_few:
+          "Push / pull / nogi domyka się co 3 sesje. Przy {{count}} sesjach w tygodniu część partii dostaje więcej sesji niż reszta - najlepiej 3 lub 6.",
+        pushPullLegs_many:
+          "Push / pull / nogi domyka się co 3 sesje. Przy {{count}} sesjach w tygodniu część partii dostaje więcej sesji niż reszta - najlepiej 3 lub 6.",
+        pushPullLegs_other:
+          "Push / pull / nogi domyka się co 3 sesje. Przy {{count}} sesjach w tygodniu część partii dostaje więcej sesji niż reszta - najlepiej 3 lub 6.",
+        upperLower_one:
+          "Góra / dół domyka się co 2 sesje. Przy {{count}} sesji w tygodniu dolnych partii w ogóle nie trenujesz - najlepiej 2, 4 lub 6.",
+        upperLower_few:
+          "Góra / dół domyka się co 2 sesje. Przy {{count}} sesjach w tygodniu górne partie dostają jedną sesję więcej - najlepiej 2, 4 lub 6.",
+        upperLower_many:
+          "Góra / dół domyka się co 2 sesje. Przy {{count}} sesjach w tygodniu górne partie dostają jedną sesję więcej - najlepiej 2, 4 lub 6.",
+        upperLower_other:
+          "Góra / dół domyka się co 2 sesje. Przy {{count}} sesjach w tygodniu górne partie dostają jedną sesję więcej - najlepiej 2, 4 lub 6.",
+      },
       label: "Ustawienia generatora",
       sessions: "Sesje w tygodniu",
       fewerSessions: "Mniej sesji",
@@ -545,6 +589,9 @@ export const pl: Messages = {
       },
     },
     account: {
+      privacy: "Prywatność i licencje",
+      privacyHint: "Co aplikacja o Tobie zapisuje i na czyjej pracy się opiera",
+      privacyOpen: "Przeczytaj",
       email: "E-mail",
       password: "Hasło",
       changePassword: "Zmień hasło",
@@ -576,6 +623,7 @@ export const pl: Messages = {
     filters: {
       title: "Filtry",
       muscleGroup: "Partia mięśniowa",
+      muscleChip: "Mięsień: {{name}}",
       all: "Wszystkie",
       bodyFront: "Przód",
       bodyBack: "Tył",
@@ -706,6 +754,270 @@ export const pl: Messages = {
       station: "Stanowiska",
       cable: "Wyciągi",
       machine: "Maszyny",
+    },
+  },
+  privacy: {
+    link: "Prywatność i licencje",
+    title: "Prywatność i licencje",
+    updated: "Ostatnia zmiana: 7 grudnia 2026",
+    back: "Wróć",
+    who: {
+      title: "Kto i po co",
+      body: "Loxofit to aplikacja do planowania i zapisywania treningów siłowych, tworzona w ramach pracy dyplomowej. Zapisuje tylko to, czego potrzebuje do działania - bez reklam, bez analityki i bez przekazywania danych innym.",
+    },
+    data: {
+      title: "Jakie dane zapisujemy",
+      account: "Konto: adres e-mail i skrót hasła (Argon2) - samego hasła nikt nie zna.",
+      profile:
+        "Profil treningowy: doświadczenie, masa ciała (opcjonalnie), dni i czas treningów oraz dostępny sprzęt.",
+      training:
+        "Plany i treningi: ćwiczenia, serie, ciężary, powtórzenia, RIR, RPE i notatki, które wpiszesz.",
+      estimates:
+        "Szacunki siły (e1RM) wyliczone z Twoich serii - z nich biorą się sugestie ciężarów.",
+    },
+    purpose: {
+      title: "Do czego ich używamy",
+      body: "Tylko do działania aplikacji: generowania i analizy planów, podpowiadania ciężarów i pokazywania postępów. Dane nie są sprzedawane ani udostępniane innym. Jeśli posłużą do oceny aplikacji w pracy dyplomowej, to wyłącznie w postaci zbiorczej, z której nie da się nikogo rozpoznać.",
+    },
+    browser: {
+      title: "Co zostaje w przeglądarce",
+      cookie:
+        "Jedno ciasteczko sesji (HttpOnly), które utrzymuje Cię zalogowanym - bez niego aplikacja nie działa.",
+      language: "Wybrany język, zapisany w pamięci przeglądarki.",
+      nothingElse:
+        "Nic więcej: czcionki i ikony są serwowane z naszego serwera, a strona nie ładuje skryptów innych firm.",
+    },
+    retention: {
+      title: "Jak długo",
+      body: "Dopóki masz konto. Usunięcie konta w Profilu od razu kasuje wszystkie Twoje dane. Kopie zapasowe bazy są trzymane 14 dni, więc po tym czasie znikają także z nich.",
+    },
+    rights: {
+      title: "Twoje prawa",
+      body: "Wszystkie swoje dane widzisz i poprawiasz w aplikacji, a konto możesz w każdej chwili usunąć. Możesz też poprosić o kopię swoich danych albo złożyć skargę do Prezesa UODO.",
+      contact: "W sprawach danych pisz na:",
+    },
+    credits: {
+      title: "Licencje",
+      icon: "Ikona mięśnia w menu pochodzi z",
+      fonts:
+        "Czcionki Inter, Space Grotesk i JetBrains Mono są udostępnione na licencji SIL Open Font License 1.1.",
+      software:
+        "Loxofit jest zbudowany na otwartym oprogramowaniu, m.in. React, Material UI, FastAPI i PostgreSQL.",
+    },
+  },
+  workout: {
+    title: "Trening",
+    planName: "Plan: {{name}}",
+    actions: {
+      cancel: "Anuluj",
+    },
+    queue: {
+      week: "Tydzień {{week}} z {{total}}",
+      rir: "RIR {{rir}}",
+      deload: "Deload",
+      progress: "{{done}} z {{total}} sesji",
+      progressLabel: "Postęp planu",
+      details_one: "{{count}} ćwiczenie · ~{{minutes}} min",
+      details_few: "{{count}} ćwiczenia · ~{{minutes}} min",
+      details_many: "{{count}} ćwiczeń · ~{{minutes}} min",
+      details_other: "{{count}} ćwiczenia · ~{{minutes}} min",
+      state: {
+        next: "Następna",
+        finished: "Zrobione",
+        skipped: "Pominięte",
+        inProgress: "W trakcie",
+        stale: "Niedokończony · {{day}}",
+      },
+      start: "Zacznij",
+      startNext: "Zacznij: {{name}}",
+      resume: "Wróć do treningu",
+      closeWeek: "Zamknij tydzień",
+      closeWeekTitle: "Zamknąć tydzień {{week}}?",
+      closeWeekBody:
+        "Niewykonane sesje tego tygodnia zostaną pominięte, a plan przejdzie do następnego tygodnia.",
+      loadError: "Nie udało się wczytać postępu planu",
+      noPlanTitle: "Brak aktywnego planu",
+      noPlanBody: "Aktywuj plan, żeby z nim trenować - tu będzie czekać następna sesja.",
+      toPlans: "Przejdź do planów",
+      completedTitle: "Plan ukończony",
+      completedBody:
+        "Wszystkie sesje planu {{name}} są zrobione lub pominięte. Czas na kolejny plan.",
+    },
+    history: {
+      title: "Ostatnie treningi",
+      empty: "Nie ma jeszcze zakończonych treningów.",
+      loadError: "Nie udało się wczytać treningów.",
+      minutes_one: "{{count}} min",
+      minutes_few: "{{count}} min",
+      minutes_many: "{{count}} min",
+      minutes_other: "{{count}} min",
+      rpe: "RPE {{rpe}}",
+    },
+    live: {
+      back: "Wróć do zakładki Trening",
+      startedOn: "rozpoczęty {{day}}",
+      week: "Tydzień {{week}}",
+      finish: "Zakończ",
+      progress: "{{done}} z {{total}} serii",
+      progressLabel: "Zapisane serie",
+      notFound: "Ten trening nie istnieje",
+      loadError: "Nie udało się wczytać treningu",
+      toWorkouts: "Przejdź do treningów",
+    },
+    exercise: {
+      target: "{{sets}} × {{min}}–{{max}}",
+      rest: "przerwa {{time}}",
+      suggestion: "sugestia {{weight}} kg",
+      suggestionAdded: "sugestia +{{weight}} kg",
+      firstTime: "pierwszy raz: dobierz ciężar",
+      firstTimeBodyweight: "pierwszy raz: zacznij z masą ciała",
+      info: "Szczegóły ćwiczenia",
+      swap: "Zamień",
+    },
+    set: {
+      reps: "powt.",
+      number: "Seria {{number}}",
+      options: "Seria {{number}} - opcje",
+      weightLabel: "Ciężar, seria {{number}}",
+      repsLabel: "Powtórzenia, seria {{number}}",
+      rirLabel: "Powtórzenia w zapasie, seria {{number}}",
+      rirFourPlus: "RIR 4 lub więcej",
+      save: "Zapisz serię {{number}}",
+      saved: "Seria {{number}} zapisana",
+      delete: "Usuń serię",
+      removeRow: "Usuń wiersz",
+      add: "Dodaj serię",
+    },
+    warmup: {
+      title: "Rozgrzewka",
+      toggle: "Rozgrzewka ({{count}})",
+      hint: "Serie dochodzące przed roboczymi - nie są zapisywane.",
+      setWithLoad: "{{weight}} kg × {{reps}} ({{percent}}%)",
+      set: "{{percent}}% ciężaru × {{reps}}",
+    },
+    rest: {
+      title: "Przerwa",
+      over: "Czas na kolejną serię",
+      nextSet: "następnie seria {{number}}",
+      nextExercise: "następnie: {{name}}",
+      extend: "+15 s",
+      skip: "Pomiń",
+      close: "OK",
+    },
+    swap: {
+      title: "Zamień: {{exercise}}",
+      hint: "Wyróżniona grupa to ta, którą trenuje zaplanowane ćwiczenie.",
+      inPlan: "Także w planie",
+      inPlanHint: "W sesji „{{session}}” we wszystkich niewykonanych tygodniach",
+      inPlanDone: "Zamienione w sesji „{{session}}” do końca planu",
+    },
+    finish: {
+      title: "Zakończ trening",
+      summary: "{{done}} z {{total}} serii · {{minutes}} min",
+      summarySets: "{{done}} z {{total}} serii",
+      stale:
+        "Trening był otwarty przez kilka godzin - zapiszemy go z końcem o godzinie ostatniej serii.",
+      empty: "Zapisz choć jedną serię, żeby zakończyć - albo porzuć trening.",
+      missing_one: "{{count}} zaplanowana seria nie jest zapisana - nie zostanie policzona.",
+      missing_few: "{{count}} zaplanowane serie nie są zapisane - nie zostaną policzone.",
+      missing_many: "{{count}} zaplanowanych serii nie jest zapisanych - nie zostaną policzone.",
+      missing_other: "{{count}} zaplanowanej serii nie zapisano - nie zostaną policzone.",
+      rpeQuestion: "Jak ciężki był trening?",
+      rpeScale: "Skala RPE sesji: 1 bardzo lekko - 10 maksymalny wysiłek (opcjonalnie)",
+      notes: "Notatki (opcjonalnie)",
+      confirm: "Zakończ trening",
+      abandon: "Porzuć trening",
+      back: "Wróć do treningu",
+      abandonTitle: "Porzucić trening?",
+      abandonBody:
+        "Zapisane serie nie zostaną policzone, a sesja zostanie w kolejce do ponownego podejścia.",
+      saved: "Trening zapisany",
+      abandoned: "Trening porzucony",
+    },
+    record: {
+      abandoned: "Porzucony",
+      notDone: "Nie wykonano",
+      set: "{{weight}} kg × {{reps}}",
+      setAdded: "+{{weight}} kg × {{reps}}",
+    },
+  },
+  home: {
+    greeting: {
+      day: "Dzień dobry",
+      evening: "Dobry wieczór",
+    },
+    actions: {
+      cancel: "Anuluj",
+    },
+    next: {
+      region: "Następny trening",
+      label: "Następny trening",
+      week: "Tydzień {{week}} z {{total}}",
+      deload: "Deload",
+      details_one: "{{count}} ćwiczenie · ~{{minutes}} min",
+      details_few: "{{count}} ćwiczenia · ~{{minutes}} min",
+      details_many: "{{count}} ćwiczeń · ~{{minutes}} min",
+      details_other: "{{count}} ćwiczenia · ~{{minutes}} min",
+      start: "Zacznij trening",
+      wholeWeek: "Cały tydzień",
+      planProgress: "{{done}} z {{total}} sesji",
+      planProgressLabel: "Postęp planu",
+      inProgressLabel: "Trening w toku",
+      minutes_one: "{{count}} min",
+      minutes_few: "{{count}} min",
+      minutes_many: "{{count}} min",
+      minutes_other: "{{count}} min",
+      sets: "{{done}} z {{total}} serii",
+      resume: "Wróć do treningu",
+      staleLabel: "Niedokończony trening",
+      startedOn: "rozpoczęty {{day}}",
+      staleBody:
+        "Zakończ go, jeśli zapisane serie to wszystko, co zrobiłeś, albo porzuć - sesja wróci do kolejki.",
+      staleEmptyBody: "Nie ma w nim żadnej zapisanej serii - porzuć go, a sesja wróci do kolejki.",
+      open: "Otwórz",
+      openStale: "Otwórz i zakończ",
+      abandon: "Porzuć",
+      abandonTitle: "Porzucić trening?",
+      abandonBody:
+        "Serie zapisane w {{name}} nie zostaną policzone, a sesja zostanie w kolejce do ponownego podejścia.",
+      abandoned: "Trening porzucony",
+      noSessionTitle: "W tym tygodniu nic nie zostało",
+      toQueue: "Przejdź do kolejki",
+      noPlanTitle: "Brak aktywnego planu",
+      noPlanBody:
+        "Wygeneruj plan pod swój sprzęt i czas albo aktywuj jeden ze swoich planów - tu będzie czekać następny trening.",
+      completedTitle: "Plan ukończony",
+      completedBody: "Wszystkie sesje planu {{name}} są zrobione. Czas na kolejny plan.",
+      generate: "Wygeneruj plan",
+      toPlans: "Moje plany",
+      loadError: "Nie udało się wczytać planu",
+    },
+    week: {
+      title: "Ten tydzień",
+      workouts: "Treningi",
+      sets: "Serie robocze",
+      vsLast: "{{delta}} wobec poprzedniego",
+      sameAsLast: "tyle co w poprzednim",
+      chartTitle_one: "Serie robocze w ostatnim tygodniu",
+      chartTitle_few: "Serie robocze tygodniowo, ostatnie {{count}} tygodnie",
+      chartTitle_many: "Serie robocze tygodniowo, ostatnie {{count}} tygodni",
+      chartTitle_other: "Serie robocze tygodniowo, ostatnie {{count}} tygodnia",
+      barLabel_one: "Tydzień od {{day}}: {{sets}} serii w {{count}} treningu",
+      barLabel_few: "Tydzień od {{day}}: {{sets}} serii w {{count}} treningach",
+      barLabel_many: "Tydzień od {{day}}: {{sets}} serii w {{count}} treningach",
+      barLabel_other: "Tydzień od {{day}}: {{sets}} serii w {{count}} treningach",
+      now: "teraz",
+      loadError: "Nie udało się wczytać podsumowania.",
+    },
+    progress: {
+      title: "Postępy",
+      hint: "e1RM to szacowany ciężar na jedno powtórzenie, z którego liczone są sugestie. Pokazujemy, gdy rośnie.",
+      empty:
+        "Jeszcze nic - po kilku treningach pojawią się tu ćwiczenia, w których jesteś coraz silniejszy.",
+      change: "e1RM {{before}} → {{after}} kg",
+    },
+    last: {
+      title: "Ostatnie treningi",
     },
   },
 };

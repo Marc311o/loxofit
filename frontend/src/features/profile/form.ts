@@ -22,10 +22,16 @@ export const EMPTY_PROFILE: ProfileForm = {
   minutes: 60,
 };
 
-export function fromProfile(profile: Profile): ProfileForm {
+export function fromProfile(profile: Profile, language: string): ProfileForm {
   return {
     experience: profile.experience,
-    weight: profile.weight_kg === null ? "" : String(profile.weight_kg),
+    weight:
+      profile.weight_kg === null
+        ? ""
+        : profile.weight_kg.toLocaleString(language, {
+            maximumFractionDigits: 2,
+            useGrouping: false,
+          }),
     daysPerWeek: profile.days_per_week,
     weekdays: profile.preferred_weekdays ?? [],
     minutes: profile.max_session_minutes,

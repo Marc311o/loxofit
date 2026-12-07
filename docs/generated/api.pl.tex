@@ -18,7 +18,7 @@ Metoda & Ścieżka & Opis & Odpowiedzi \\
 \multicolumn{4}{@{}l}{\textbf{Uwierzytelnianie}} \\
 \texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}register}$^{*}$ & Zakłada konto & 201, 409 \\
 \texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}refresh}$^{*}$ & Wydaje nowy token dostępowy na podstawie ciasteczka odświeżającego & 200, 401 \\
-\texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}login}$^{*}$ & Logowanie; zwraca token dostępowy i ustawia ciasteczko odświeżające & 200, 401, 403 \\
+\texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}login}$^{*}$ & Logowanie; zwraca token dostępowy i ustawia ciasteczko odświeżające & 200, 401, 403, 429 \\
 \texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}logout}$^{*}$ & Unieważnia token odświeżający & 204 \\
 \texttt{POST} & \texttt{/\allowbreak{}auth/\allowbreak{}password} & Zmienia hasło; kończy pozostałe sesje & 200, 401, 403 \\
 \texttt{GET} & \texttt{/\allowbreak{}auth/\allowbreak{}me} & Zalogowany użytkownik & 200, 401 \\
@@ -29,7 +29,7 @@ Metoda & Ścieżka & Opis & Odpowiedzi \\
 \texttt{GET} & \texttt{/\allowbreak{}equipment/\allowbreak{}presets} & Gotowe zestawy sprzętu & 200, 401 \\
 \texttt{GET} & \texttt{/\allowbreak{}exercises} & Ćwiczenia - filtry, wyszukiwanie, stronicowanie & 200, 401 \\
 \texttt{GET} & \texttt{/\allowbreak{}exercises/\allowbreak{}group-counts} & Liczba ćwiczeń w grupach mięśniowych dla podanych filtrów & 200, 401 \\
-\texttt{GET} & \texttt{/\allowbreak{}exercises/\allowbreak{}\{exercise\_id\}} & Szczegóły ćwiczenia: role mięśni, sprzęt, zamienniki & 200, 401 \\
+\texttt{GET} & \texttt{/\allowbreak{}exercises/\allowbreak{}\{exercise\_id\}} & Szczegóły ćwiczenia: role mięśni, sprzęt, zamienniki & 200, 401, 404 \\
 \addlinespace
 \multicolumn{4}{@{}l}{\textbf{Generator}} \\
 \texttt{POST} & \texttt{/\allowbreak{}generator/\allowbreak{}runs} & Uruchamia generowanie planu w tle & 202, 401, 404, 409 \\
@@ -47,6 +47,7 @@ Metoda & Ścieżka & Opis & Odpowiedzi \\
 \texttt{POST} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}activate} & Ustawia plan jako aktywny & 200, 401, 404, 409 \\
 \texttt{PUT} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}base-week} & Zastępuje tydzień bazowy (tydzień 1) & 200, 401, 404, 409 \\
 \texttt{PUT} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}muscle-targets} & Ustawia priorytety mięśni & 200, 401, 404, 409 \\
+\texttt{PUT} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}exercises/\allowbreak{}\{entry\_id\}/\allowbreak{}exercise} & Zamienia ćwiczenie we wszystkich tygodniach, poza wykonanymi sesjami & 200, 401, 404, 409 \\
 \texttt{POST} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}progression} & Wylicza tygodnie 2..n z tygodnia bazowego & 200, 401, 404, 409 \\
 \texttt{GET} & \texttt{/\allowbreak{}plans/\allowbreak{}\{plan\_id\}/\allowbreak{}analysis} & Ocenia plan: objętość na mięsień, czas, problemy & 200, 401, 404, 409 \\
 \addlinespace
@@ -57,4 +58,18 @@ Metoda & Ścieżka & Opis & Odpowiedzi \\
 \texttt{PUT} & \texttt{/\allowbreak{}users/\allowbreak{}me/\allowbreak{}profile} & Tworzy lub zastępuje profil treningowy & 200, 401 \\
 \texttt{GET} & \texttt{/\allowbreak{}users/\allowbreak{}me/\allowbreak{}equipment} & Sprzęt użytkownika & 200, 401 \\
 \texttt{PUT} & \texttt{/\allowbreak{}users/\allowbreak{}me/\allowbreak{}equipment} & Zastępuje sprzęt użytkownika & 200, 401 \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textbf{Treningi}} \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts} & Zakończone treningi, od najnowszego & 200, 401 \\
+\texttt{POST} & \texttt{/\allowbreak{}workouts} & Rozpoczyna trening z sesji aktywnego planu & 201, 401, 404, 409 \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}queue} & Postęp aktywnego planu: bieżący tydzień i następna sesja & 200, 401, 404 \\
+\texttt{POST} & \texttt{/\allowbreak{}workouts/\allowbreak{}queue/\allowbreak{}close-week} & Pomija niewykonane sesje bieżącego tygodnia & 200, 401, 404, 409 \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}summary} & Treningi i serie z ostatnich tygodni; ćwiczenia, których e1RM ostatnio wzrósł & 200, 401 \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}current} & Trening w toku & 200, 401, 404 \\
+\texttt{GET} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}} & Trening z ćwiczeniami i seriami & 200, 401, 404 \\
+\texttt{PUT} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}exercises/\allowbreak{}\{logged\_id\}/\allowbreak{}sets/\allowbreak{}\{set\_number\}} & Zapisuje lub poprawia serię (powtórzenie niczego nie zmienia) & 200, 401, 404, 409 \\
+\texttt{DELETE} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}exercises/\allowbreak{}\{logged\_id\}/\allowbreak{}sets/\allowbreak{}\{set\_number\}} & Usuwa serię & 200, 401, 404, 409 \\
+\texttt{PUT} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}exercises/\allowbreak{}\{logged\_id\}/\allowbreak{}exercise} & Zamienia ćwiczenie tylko w tym treningu & 200, 401, 404, 409 \\
+\texttt{POST} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}finish} & Kończy trening & 200, 401, 404, 409 \\
+\texttt{POST} & \texttt{/\allowbreak{}workouts/\allowbreak{}\{workout\_id\}/\allowbreak{}abandon} & Porzuca trening; sesja zostaje w kolejce & 200, 401, 404, 409 \\
 \end{longtable}

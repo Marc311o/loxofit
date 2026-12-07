@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
+import { workoutKeys } from "@/features/workout/api";
 import { api, ApiError } from "@/lib/api";
 import type {
   BaseWeekWrite,
@@ -113,6 +113,23 @@ export function useDeletePlan(id: string) {
       queryClient.removeQueries({ queryKey: planKeys.analysis(id) });
       void queryClient.invalidateQueries({ queryKey: planKeys.list() });
       void queryClient.invalidateQueries({ queryKey: planKeys.active() });
+    },
+  });
+}
+
+/** Swaps an exercise for the rest of the plan - the sessions done stay as trained. */
+export function useReplacePlanExercise(id: string) {
+  const queryClient = useQueryClient();
+  const onChanged = usePlanChanged();
+  return useMutation({
+    mutationFn: ({ entryId, exerciseId }: { entryId: string; exerciseId: number }) =>
+      api.put<PlanDetail>(`/plans/${id}/exercises/${entryId}/exercise`, {
+        exercise_id: exerciseId,
+      }),
+    onSuccess: (plan) => {
+      onChanged(plan);
+      // the queue's session times come from the plan
+      void queryClient.invalidateQueries({ queryKey: workoutKeys.queue() });
     },
   });
 }

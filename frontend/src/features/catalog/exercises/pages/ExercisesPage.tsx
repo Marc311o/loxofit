@@ -3,6 +3,8 @@ import CloseRounded from "@mui/icons-material/CloseRounded";
 import SearchOffRounded from "@mui/icons-material/SearchOffRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import TuneRounded from "@mui/icons-material/TuneRounded";
+import { useLocalizedName } from "@/i18n/useLocalized";
+import { useMuscles } from "../../muscles/api";
 import {
   Badge,
   Box,
@@ -14,6 +16,7 @@ import {
   Stack,
   Typography,
   useMediaQuery,
+  Chip,
   type Theme,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -34,6 +37,7 @@ import { useExerciseGroupCounts, useExercises } from "../api";
 export function ExercisesPage() {
   const { t } = useTranslation(["catalog", "common"]);
   const language = useLanguage();
+  const localizedName = useLocalizedName();
   const isDesktop = useMediaQuery((theme: Theme) => theme.breakpoints.up("md"));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { filters, setFilters, clearFilters, hasActiveFilters, activeFilterCount } =
@@ -47,9 +51,12 @@ export function ExercisesPage() {
   const myEquipmentIds = myEquipment.data?.map((item) => item.id);
   const canFilterByEquipment = (myEquipmentIds?.length ?? 0) > 0;
   const waitingForEquipment = filters.mine && myEquipment.isPending;
+  const muscles = useMuscles();
+  const muscle = muscles.data?.find((item) => item.id === filters.muscle);
 
   const countQuery: ExerciseCountQuery = {
     search: filters.search || undefined,
+    muscleId: filters.muscle ?? undefined,
     pattern: filters.pattern ?? undefined,
     type: filters.type ?? undefined,
     availableWith: filters.mine && canFilterByEquipment ? myEquipmentIds : undefined,
@@ -265,6 +272,15 @@ export function ExercisesPage() {
       )}
 
       <Stack spacing={1.5} sx={{ minWidth: 0 }}>
+        {muscle && (
+          <Chip
+            label={t("filters.muscleChip", { name: localizedName(muscle) })}
+            onDelete={() => setFilters({ muscle: null })}
+            color="primary"
+            variant="outlined"
+            sx={{ alignSelf: "flex-start" }}
+          />
+        )}
         {results}
       </Stack>
       <Outlet />

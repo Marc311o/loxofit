@@ -36,6 +36,20 @@ export const en = {
       PLAN_NOT_FOUND: "This plan does not exist.",
       NO_ACTIVE_PLAN: "You have no active plan.",
       PLAN_ARCHIVED: "Archived plans cannot be changed.",
+      PLAN_HAS_WORKOUTS: "A plan with workouts cannot be rebuilt - create a new plan.",
+      PLAN_EXERCISE_NOT_FOUND: "The plan has no such exercise.",
+      EXERCISE_IN_SESSION: "This exercise is already in the session.",
+      WORKOUT_NOT_FOUND: "This workout doesn't exist.",
+      NO_WORKOUT_IN_PROGRESS: "No workout is in progress.",
+      SESSION_NOT_FOUND: "The active plan has no such session.",
+      LOGGED_EXERCISE_NOT_FOUND: "The workout has no such exercise.",
+      SET_NOT_FOUND: "This set doesn't exist.",
+      WORKOUT_IN_PROGRESS: "Another workout is in progress - finish or abandon it first.",
+      WORKOUT_NOT_IN_PROGRESS: "This workout is over and can't be changed.",
+      SESSION_ALREADY_DONE: "This session has already been done or skipped.",
+      EXERCISE_HAS_SETS: "An exercise with logged sets can't be replaced.",
+      WORKOUT_EMPTY: "Log at least one set, or abandon the workout.",
+      PLAN_COMPLETED: "Every session of the plan is done or skipped.",
       PLAN_INCOMPLETE: "Compute all weeks before activating the plan.",
       INVALID_PLAN: "The plan has invalid data.",
       UNSUPPORTED_CONFIG: "This plan uses an unsupported configuration.",
@@ -47,6 +61,7 @@ export const en = {
       NO_EXERCISES_FOR_SESSION:
         "With your equipment there is no exercise for one of the sessions. Add equipment or change the split.",
       INCORRECT_PASSWORD: "Incorrect password.",
+      TOO_MANY_LOGIN_ATTEMPTS: "Too many failed logins. Try again in a few minutes.",
     },
   },
   nav: {
@@ -179,6 +194,7 @@ export const en = {
     },
     week: {
       short: "W{{number}}",
+      done: "Done",
       deloadShort: "Deload",
       sets_one: "{{count}} set",
       sets_other: "{{count}} sets",
@@ -191,6 +207,8 @@ export const en = {
     weeks: {
       intro:
         "Weeks computed from the base week: volume rises week by week and RIR falls. To change them, edit the base week and compute again.",
+      introLocked:
+        "Weeks computed from the base week. The plan has workouts, so the weeks can no longer be rebuilt - but any exercise in a session not done yet can be swapped.",
       pick: "Week",
       title: "Week {{number}}",
       rir: "RIR {{rir}}",
@@ -252,6 +270,8 @@ export const en = {
     editor: {
       intro:
         "Set up one training week. Loxofit computes weeks 2-{{last}} from it, adding volume and lowering RIR.",
+      locked:
+        "Workouts were started from this plan, so its weeks can no longer be rebuilt. You can still swap an exercise - the change covers every session not done yet; the ones done stay as trained.",
       loadError: "Could not load the plan.",
       archived: "This plan is archived and can no longer be edited.",
       activeWarning:
@@ -301,6 +321,12 @@ export const en = {
     order: {
       fix: "Reorder",
       hint: "{{isolation}} tires the muscles {{compound}} needs. Compound exercises usually go first.",
+    },
+    swap: {
+      action: "Swap {{exercise}}",
+      title: "Swap {{exercise}}",
+      hint: "The swap covers the session “{{session}}” in every week not done yet. The highlighted group is the one the current exercise trains.",
+      done: "Swapped in “{{session}}” for the rest of the plan",
     },
     picker: {
       title: "Add exercise to {{session}}",
@@ -376,6 +402,16 @@ export const en = {
       pull: "Pull",
     },
     form: {
+      uneven: {
+        pushPullLegs_one:
+          "Push / pull / legs closes every 3 sessions. With {{count}} session a week some parts are never trained - 3 or 6 work best.",
+        pushPullLegs_other:
+          "Push / pull / legs closes every 3 sessions. With {{count}} sessions a week some parts get more sessions than others - 3 or 6 work best.",
+        upperLower_one:
+          "Upper / lower closes every 2 sessions. With {{count}} session a week the lower body is never trained - 2, 4 or 6 work best.",
+        upperLower_other:
+          "Upper / lower closes every 2 sessions. With {{count}} sessions a week the upper body gets a session more - 2, 4 or 6 work best.",
+      },
       label: "Generator settings",
       sessions: "Sessions per week",
       fewerSessions: "Fewer sessions",
@@ -523,6 +559,9 @@ export const en = {
       },
     },
     account: {
+      privacy: "Privacy and licences",
+      privacyHint: "What the app keeps about you, and whose work it builds on",
+      privacyOpen: "Read",
       email: "E-mail",
       password: "Password",
       changePassword: "Change password",
@@ -554,6 +593,7 @@ export const en = {
     filters: {
       title: "Filters",
       muscleGroup: "Muscle group",
+      muscleChip: "Muscle: {{name}}",
       all: "All",
       bodyFront: "Front",
       bodyBack: "Back",
@@ -678,6 +718,255 @@ export const en = {
       station: "Stations",
       cable: "Cables",
       machine: "Machines",
+    },
+  },
+  privacy: {
+    link: "Privacy and licences",
+    title: "Privacy and licences",
+    updated: "Last changed: 7 December 2026",
+    back: "Back",
+    who: {
+      title: "Who and why",
+      body: "Loxofit is an app for planning and logging strength training, built as a diploma project. It keeps only what it needs to work - no ads, no analytics, and nothing passed on to others.",
+    },
+    data: {
+      title: "What we keep",
+      account:
+        "Account: your e-mail address and a hash of your password (Argon2) - the password itself is never known.",
+      profile:
+        "Training profile: experience, body weight (optional), training days and session length, and the equipment you have.",
+      training:
+        "Plans and workouts: exercises, sets, loads, reps, RIR, RPE and the notes you write.",
+      estimates:
+        "Strength estimates (e1RM) computed from your sets - the suggested loads come from them.",
+    },
+    purpose: {
+      title: "What it is used for",
+      body: "Only for the app to work: generating and analysing plans, suggesting loads and showing your progress. The data is not sold or shared. If it is used to evaluate the app in the diploma thesis, then only in aggregate, so that no one can be recognised.",
+    },
+    browser: {
+      title: "What stays in your browser",
+      cookie:
+        "One session cookie (HttpOnly) that keeps you logged in - the app cannot work without it.",
+      language: "The language you picked, saved in the browser's storage.",
+      nothingElse:
+        "Nothing else: fonts and icons are served from our own server, and the page loads no third-party scripts.",
+    },
+    retention: {
+      title: "How long",
+      body: "For as long as you have an account. Deleting the account in your Profile erases all your data at once. Database backups are kept for 14 days, so after that it is gone from them too.",
+    },
+    rights: {
+      title: "Your rights",
+      body: "You see and correct all your data in the app, and you can delete your account at any time. You may also ask for a copy of your data, or complain to the data protection authority (in Poland: UODO).",
+      contact: "About your data, write to:",
+    },
+    credits: {
+      title: "Licences",
+      icon: "The muscle icon in the menu comes from",
+      fonts:
+        "The Inter, Space Grotesk and JetBrains Mono fonts are licensed under the SIL Open Font License 1.1.",
+      software:
+        "Loxofit is built on open-source software, among others React, Material UI, FastAPI and PostgreSQL.",
+    },
+  },
+  workout: {
+    title: "Workout",
+    planName: "Plan: {{name}}",
+    actions: {
+      cancel: "Cancel",
+    },
+    queue: {
+      week: "Week {{week}} of {{total}}",
+      rir: "RIR {{rir}}",
+      deload: "Deload",
+      progress: "{{done}} of {{total}} sessions",
+      progressLabel: "Plan progress",
+      details_one: "{{count}} exercise · ~{{minutes}} min",
+      details_other: "{{count}} exercises · ~{{minutes}} min",
+      state: {
+        next: "Next",
+        finished: "Done",
+        skipped: "Skipped",
+        inProgress: "In progress",
+        stale: "Unfinished · {{day}}",
+      },
+      start: "Start",
+      startNext: "Start: {{name}}",
+      resume: "Back to the workout",
+      closeWeek: "Close week",
+      closeWeekTitle: "Close week {{week}}?",
+      closeWeekBody:
+        "The sessions not done this week will be skipped and the plan moves on to the next week.",
+      loadError: "Couldn't load the plan's progress",
+      noPlanTitle: "No active plan",
+      noPlanBody: "Activate a plan to train with it - the next session will wait here.",
+      toPlans: "Go to plans",
+      completedTitle: "Plan completed",
+      completedBody: "Every session of {{name}} is done or skipped. Time for the next plan.",
+    },
+    history: {
+      title: "Latest workouts",
+      empty: "No finished workouts yet.",
+      loadError: "Couldn't load the workouts.",
+      minutes_one: "{{count}} min",
+      minutes_other: "{{count}} min",
+      rpe: "RPE {{rpe}}",
+    },
+    live: {
+      back: "Back to the Workout tab",
+      startedOn: "started {{day}}",
+      week: "Week {{week}}",
+      finish: "Finish",
+      progress: "{{done}} of {{total}} sets",
+      progressLabel: "Logged sets",
+      notFound: "This workout doesn't exist",
+      loadError: "Couldn't load the workout",
+      toWorkouts: "Go to workouts",
+    },
+    exercise: {
+      target: "{{sets}} × {{min}}–{{max}}",
+      rest: "rest {{time}}",
+      suggestion: "suggested {{weight}} kg",
+      suggestionAdded: "suggested +{{weight}} kg",
+      firstTime: "first time: pick a load you can do",
+      firstTimeBodyweight: "first time: start with body weight",
+      info: "Exercise details",
+      swap: "Swap",
+    },
+    set: {
+      reps: "reps",
+      number: "Set {{number}}",
+      options: "Set {{number}} - options",
+      weightLabel: "Load, set {{number}}",
+      repsLabel: "Reps, set {{number}}",
+      rirLabel: "Reps in reserve, set {{number}}",
+      rirFourPlus: "RIR 4 or more",
+      save: "Log set {{number}}",
+      saved: "Set {{number}} logged",
+      delete: "Delete set",
+      removeRow: "Remove row",
+      add: "Add set",
+    },
+    warmup: {
+      title: "Warm-up",
+      toggle: "Warm-up ({{count}})",
+      hint: "Ramp-up sets before the working ones - they are not logged.",
+      setWithLoad: "{{weight}} kg × {{reps}} ({{percent}}%)",
+      set: "{{percent}}% of the load × {{reps}}",
+    },
+    rest: {
+      title: "Rest",
+      over: "Time for the next set",
+      nextSet: "next: set {{number}}",
+      nextExercise: "next: {{name}}",
+      extend: "+15 s",
+      skip: "Skip",
+      close: "OK",
+    },
+    swap: {
+      title: "Swap {{exercise}}",
+      hint: "The highlighted group is the one the planned exercise trains.",
+      inPlan: "Also in the plan",
+      inPlanHint: "In “{{session}}” of every week not done yet",
+      inPlanDone: "Swapped in “{{session}}” for the rest of the plan",
+    },
+    finish: {
+      title: "Finish workout",
+      summary: "{{done}} of {{total}} sets · {{minutes}} min",
+      summarySets: "{{done}} of {{total}} sets",
+      stale: "The workout was left open for hours - it will be saved as ending with its last set.",
+      empty: "Log at least one set to finish - or abandon the workout.",
+      missing_one: "{{count}} planned set is not logged - it won't count.",
+      missing_other: "{{count}} planned sets are not logged - they won't count.",
+      rpeQuestion: "How hard was the workout?",
+      rpeScale: "Session RPE: 1 very easy - 10 maximal effort (optional)",
+      notes: "Notes (optional)",
+      confirm: "Finish workout",
+      abandon: "Abandon workout",
+      back: "Back to the workout",
+      abandonTitle: "Abandon the workout?",
+      abandonBody:
+        "The logged sets won't count and the session stays in the queue for another try.",
+      saved: "Workout saved",
+      abandoned: "Workout abandoned",
+    },
+    record: {
+      abandoned: "Abandoned",
+      notDone: "Not done",
+      set: "{{weight}} kg × {{reps}}",
+      setAdded: "+{{weight}} kg × {{reps}}",
+    },
+  },
+  home: {
+    greeting: {
+      day: "Hello",
+      evening: "Good evening",
+    },
+    actions: {
+      cancel: "Cancel",
+    },
+    next: {
+      region: "Next workout",
+      label: "Next workout",
+      week: "Week {{week}} of {{total}}",
+      deload: "Deload",
+      details_one: "{{count}} exercise · ~{{minutes}} min",
+      details_other: "{{count}} exercises · ~{{minutes}} min",
+      start: "Start workout",
+      wholeWeek: "The whole week",
+      planProgress: "{{done}} of {{total}} sessions",
+      planProgressLabel: "Plan progress",
+      inProgressLabel: "Workout in progress",
+      minutes_one: "{{count}} min",
+      minutes_other: "{{count}} min",
+      sets: "{{done}} of {{total}} sets",
+      resume: "Back to the workout",
+      staleLabel: "Unfinished workout",
+      startedOn: "started {{day}}",
+      staleBody:
+        "Finish it if the logged sets are all you did, or abandon it - the session goes back to the queue.",
+      staleEmptyBody:
+        "No set was logged in it - abandon it and the session goes back to the queue.",
+      open: "Open",
+      openStale: "Open and finish",
+      abandon: "Abandon",
+      abandonTitle: "Abandon the workout?",
+      abandonBody:
+        "The sets logged in {{name}} won't count and the session stays in the queue for another try.",
+      abandoned: "Workout abandoned",
+      noSessionTitle: "Nothing left this week",
+      toQueue: "Go to the queue",
+      noPlanTitle: "No active plan",
+      noPlanBody:
+        "Generate a plan for your equipment and time, or activate one of your plans - the next workout will wait here.",
+      completedTitle: "Plan completed",
+      completedBody: "Every session of {{name}} is done. Time for the next plan.",
+      generate: "Generate a plan",
+      toPlans: "My plans",
+      loadError: "Couldn't load your plan",
+    },
+    week: {
+      title: "This week",
+      workouts: "Workouts",
+      sets: "Working sets",
+      vsLast: "{{delta}} vs last week",
+      sameAsLast: "same as last week",
+      chartTitle_one: "Working sets per week, the last week",
+      chartTitle_other: "Working sets per week, the last {{count}} weeks",
+      barLabel_one: "Week of {{day}}: {{sets}} sets in {{count}} workout",
+      barLabel_other: "Week of {{day}}: {{sets}} sets in {{count}} workouts",
+      now: "now",
+      loadError: "Couldn't load the summary.",
+    },
+    progress: {
+      title: "Progress",
+      hint: "e1RM - the estimated one-rep max the loads are suggested from. Shown when it goes up.",
+      empty: "Nothing yet - after a few workouts, the exercises getting stronger show up here.",
+      change: "e1RM {{before}} → {{after}} kg",
+    },
+    last: {
+      title: "Latest workouts",
     },
   },
 };

@@ -13,19 +13,22 @@ import { AnalysisPage } from "@/features/plan/pages/AnalysisPage";
 import { BaseWeekPage } from "@/features/plan/pages/BaseWeekPage";
 import { PlanLayout } from "@/features/plan/pages/PlanLayout";
 import { PlansPage } from "@/features/plan/pages/PlansPage";
-import { StartPage } from "@/features/plan/pages/StartPage";
 import { WeeksPage } from "@/features/plan/pages/WeeksPage";
 import { ProfilePage } from "@/features/profile/pages/ProfilePage";
-import { WorkoutPage } from "@/features/workout/pages/WorkoutPage";
+import { WorkoutsPage } from "@/features/workout/pages/WorkoutsPage.tsx";
+import { WorkoutPage } from "@/features/workout/pages/WorkoutPage.tsx";
 import { AppLayout } from "@/layouts/AppLayout";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { GeneratorPage } from "@/features/generator/pages/GeneratorPage";
 import { RequireProfile } from "@/features/profile/components/RequireProfile";
 import { OnboardingPage } from "@/features/profile/pages/OnboardingPage";
+import { StartPage } from "@/features/home/pages/StartPage";
+import { PrivacyPage } from "@/pages/PrivacyPage.tsx";
 
 export const router = createBrowserRouter([
   // Public
+  { path: "/privacy", element: <PrivacyPage /> },
   {
     element: <AuthLayout />,
     children: [
@@ -75,13 +78,13 @@ export const router = createBrowserRouter([
                   { path: "equipment", element: <EquipmentPage /> },
                 ],
               },
-              { path: "/workout", element: <WorkoutPage /> },
+              { path: "/workout", element: <WorkoutsPage /> },
               { path: "/profile", element: <ProfilePage /> },
             ],
           },
         ],
       },
-      { path: "/workout/:sessionId", element: <WorkoutPage /> },
+      { path: "/workout/:workoutId", element: <WorkoutPage /> },
     ],
   },
   { path: "*", element: <NotFoundPage /> },

@@ -39,10 +39,17 @@ const MUSCLES = [
   "rect_abd",
   "ext_obl",
   "int_obl",
+  "calf",
+  "adductors",
+  "glute_med",
 ];
 
 /** Deep muscles nobody can see: shown on the surface muscle that covers them. */
 const SHOWN_AS = { int_obl: "ext_obl" };
+
+/** Muscles whose figure is drawn in more pieces on the "wrong" side: the calf's
+ *  front pieces are only its edges, the muscle itself is seen from behind. */
+const VIEW = { calf: "back" };
 
 const svg = readFileSync(SOURCE, "utf8");
 const viewBox = svg.match(/viewBox="([^"]+)"/)[1];
@@ -96,13 +103,15 @@ if (missingMuscles.length > 0)
 
 /** The figure that shows more of the muscle; a tie goes to the front. */
 const isFront = (d) => Number(d.match(/^M\s*([\d.]+)/)[1]) < split;
-const viewOf = (paths) =>
-  paths.filter(isFront).length * 2 >= paths.length ? "front" : "back";
+const viewOf = (muscle) => {
+  if (VIEW[muscle]) return VIEW[muscle];
+  const paths = muscles.get(muscle);
+  return paths.filter(isFront).length * 2 >= paths.length ? "front" : "back";
+};
 /** Paths of a muscle that lie in its chosen view. */
 const visible = (muscle) => {
-  const paths = muscles.get(muscle);
-  const front = viewOf(paths) === "front";
-  return paths.filter((d) => isFront(d) === front);
+  const front = viewOf(muscle) === "front";
+  return muscles.get(muscle).filter((d) => isFront(d) === front);
 };
 
 /** Bounding box of absolute M/L/H/V/C/Z paths (all Figma exports). */
@@ -181,14 +190,13 @@ export type MuscleFigure = {
 
 /** Shapes of each catalog muscle (by code), the view that shows it best and a crop around it. */
 export const MUSCLE_FIGURES: Record<string, MuscleFigure> = {
-${MUSCLES.map((m) => `  ${m}: {\n    view: "${viewOf(muscles.get(m))}",\n    crop: "${crop(visible(m), viewOf(muscles.get(m)))}",\n    paths: [\n${list(muscles.get(m), "      ")}\n    ],\n  },`).join("\n")}
-};
+${MUSCLES.map((m) => `  ${m}: {\n    view: "${viewOf(m)}",\n    crop: "${crop(visible(m), viewOf(m))}",\n    paths: [\n${list(muscles.get(m), "      ")}\n    ],\n  },`).join("\n")}};
 `;
 writeFileSync(TARGET, out);
 
 console.log(
   `${TARGET}\n  groups: ${MUSCLE_GROUPS.map((g) => `${g} ${groups.get(g).length}`).join(", ")}` +
-    `\n  muscles: ${MUSCLES.map((m) => `${m} ${muscles.get(m).length} (${viewOf(muscles.get(m))})`).join(", ")}` +
+    `\n  muscles: ${MUSCLES.map((m) => `${m} ${muscles.get(m).length} (${viewOf(m)})`).join(", ")}` +
     `\n  decor: ${decor.length}` +
     (ignored.size ? `\n  group-only layers: ${[...ignored].join(", ")}` : ""),
 );
