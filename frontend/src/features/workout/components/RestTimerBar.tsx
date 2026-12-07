@@ -10,11 +10,15 @@ export type Rest = {
   /** Epoch ms - a timestamp, not a countdown, so a phone asleep in a pocket keeps time. */
   endsAt: number;
   seconds: number;
-  next: string;
+  /** What comes after: the logged exercise, and its set - null for its first set. */
+  nextId: string;
+  nextSet: number | null;
 };
 
 type RestTimerBarProps = {
   rest: Rest;
+  /** "next: set 2" - worked out by the page, so a swap shows up in it at once. */
+  next: string;
   onExtend: () => void;
   onDismiss: () => void;
 };
@@ -22,7 +26,7 @@ type RestTimerBarProps = {
 const OVER_SHOWN_MS = 4000;
 
 /** The rest after a logged set, at the bottom of the screen. Vibrates when it is over. */
-export function RestTimerBar({ rest, onExtend, onDismiss }: RestTimerBarProps) {
+export function RestTimerBar({ rest, next, onExtend, onDismiss }: RestTimerBarProps) {
   const { t } = useTranslation("workout");
   const now = useNow(250);
   const remaining = (rest.endsAt - now) / 1000;
@@ -73,7 +77,7 @@ export function RestTimerBar({ rest, onExtend, onDismiss }: RestTimerBarProps) {
               WebkitBoxOrient: "vertical",
             }}
           >
-            {rest.next}
+            {next}
           </Typography>
         </Stack>
         {!over && (

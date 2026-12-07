@@ -367,6 +367,10 @@ export const en = {
       timesTitle: "Session times · week {{number}}",
       minutesOf: "{{minutes}} / {{limit}} min",
     },
+    swap: {
+      hint: "The swap covers the session “{{session}}” in every week not done yet. The highlighted group is the one the current exercise trains.",
+      done: "Swapped in “{{session}}” for the rest of the plan",
+    },
   },
   generator: {
     title: "Plan generator",
@@ -710,7 +714,7 @@ export const en = {
   privacy: {
     link: "Privacy and licences",
     title: "Privacy and licences",
-    updated: "Last changed: 5 December 2026",
+    updated: "Last changed: 7 December 2026",
     back: "Back",
     who: {
       title: "Who and why",
@@ -854,6 +858,8 @@ export const en = {
     swap: {
       title: "Swap {{exercise}}",
       hint: "The highlighted group is the one the planned exercise trains. The swap is for this workout only.",
+      inPlanHint: "In “{{session}}” of every week not done yet",
+      inPlanDone: "Swapped in “{{session}}” for the rest of the plan",
     },
     finish: {
       title: "Finish workout",

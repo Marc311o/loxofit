@@ -70,11 +70,16 @@ export function LiveWorkout({ workout }: { workout: WorkoutDetail }) {
     setRest({
       endsAt: secondsFromNow(exercise.rest_seconds),
       seconds: exercise.rest_seconds,
-      next:
-        next.id === exercise.id
-          ? t("rest.nextSet", { number: nextSet })
-          : t("rest.nextExercise", { name: nameOf(next) }),
+      nextId: next.id,
+      nextSet: next.id === exercise.id ? nextSet : null,
     });
+  };
+
+  // from the workout as it is now: a swap during the rest renames what comes next
+  const restNext = (r: Rest) => {
+    if (r.nextSet !== null) return t("rest.nextSet", { number: r.nextSet });
+    const next = workout.exercises.find((e) => e.id === r.nextId);
+    return next ? t("rest.nextExercise", { name: nameOf(next) }) : "";
   };
 
   const dismissRest = useCallback(() => setRest(null), []);
@@ -144,6 +149,7 @@ export function LiveWorkout({ workout }: { workout: WorkoutDetail }) {
       {rest && (
         <RestTimerBar
           rest={rest}
+          next={restNext(rest)}
           onExtend={() =>
             setRest(
               (r) =>

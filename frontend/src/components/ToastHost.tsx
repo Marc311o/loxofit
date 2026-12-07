@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import {Alert, Snackbar, useMediaQuery, useTheme} from "@mui/material";
+import { Alert, Snackbar, useMediaQuery, useTheme } from "@mui/material";
 
 import { onToast, type Toast } from "@/lib/toast";
 
@@ -12,7 +12,6 @@ const DURATION_MS = {
 
 /** Shows the toasts one at a time, in order. */
 export function ToastHost() {
-
   const [queue, setQueue] = useState<Toast[]>([]);
   const [closedId, setClosedId] = useState<number | null>(null);
   const current = queue[0];

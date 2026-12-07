@@ -380,6 +380,10 @@ export const pl: Messages = {
       timesTitle: "Czas sesji · tydzień {{number}}",
       minutesOf: "{{minutes}} / {{limit}} min",
     },
+    swap: {
+      hint: "Zamiana obejmie sesję „{{session}}” we wszystkich niewykonanych tygodniach. Wyróżniona grupa to ta, którą trenuje obecne ćwiczenie.",
+      done: "Zamienione w sesji „{{session}}” do końca planu",
+    },
   },
   generator: {
     title: "Generator planów",
@@ -746,7 +750,7 @@ export const pl: Messages = {
   privacy: {
     link: "Prywatność i licencje",
     title: "Prywatność i licencje",
-    updated: "Ostatnia zmiana: 5 grudnia 2026",
+    updated: "Ostatnia zmiana: 7 grudnia 2026",
     back: "Wróć",
     who: {
       title: "Kto i po co",
@@ -894,6 +898,8 @@ export const pl: Messages = {
     swap: {
       title: "Zamień: {{exercise}}",
       hint: "Wyróżniona grupa to ta, którą trenuje zaplanowane ćwiczenie. Zamiana dotyczy tylko tego treningu.",
+      inPlanHint: "W sesji „{{session}}” we wszystkich niewykonanych tygodniach",
+      inPlanDone: "Zamienione w sesji „{{session}}” do końca planu",
     },
     finish: {
       title: "Zakończ trening",
